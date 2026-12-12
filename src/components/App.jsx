@@ -28,6 +28,21 @@ import { RichTextEditor } from './RichTextEditor';
 /* ============================================================
    MAIN APP
    ============================================================ */
+// Windows narrower than this get the compact phone/tablet layout.
+const MOBILE_BREAKPOINT = 900;
+
+/* Size of a brand-new canvas (first visit; a saved canvas size is restored on later visits).
+   Laptop/desktop layout: 2000 x 1200, sized to fill the drawing area of the largest common
+   desktop viewport, 2560 x 1440 (QHD, or a 4K display scaled up), after the toolbar and the side
+   panels. Full HD (1920 x 1080) and smaller screens simply scroll or zoom out. Phone/tablet
+   layout keeps the smaller 1400 x 900 starting size. */
+const DESKTOP_CANVAS_SIZE = { w: 2000, h: 1200 };
+const COMPACT_CANVAS_SIZE = { w: 1400, h: 900 };
+function initialCanvasSize() {
+  const compact = typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT;
+  return compact ? COMPACT_CANVAS_SIZE : DESKTOP_CANVAS_SIZE;
+}
+
 export function App() {
   const [paletteKey, setPaletteKey] = useState('classic');
   const p = PALETTES[paletteKey];
@@ -119,8 +134,7 @@ export function App() {
   const [rubber, setRubber] = useState(null);
   const [textEntry, setTextEntry] = useState(null);
 
-  const DEFAULT_CANVAS_W = 1400, DEFAULT_CANVAS_H = 900;
-  const [canvasSize, setCanvasSize] = useState({ w: DEFAULT_CANVAS_W, h: DEFAULT_CANVAS_H });
+  const [canvasSize, setCanvasSize] = useState(initialCanvasSize);
   const CANVAS_W = canvasSize.w, CANVAS_H = canvasSize.h;
   const canvasSizeR = useRef(canvasSize);
   useEffect(() => { canvasSizeR.current = canvasSize; }, [canvasSize]);
@@ -134,7 +148,6 @@ export function App() {
      identical treatment to phone-width screens, per explicit request —
      there is no separate mid-size breakpoint.
      ============================================================ */
-  const MOBILE_BREAKPOINT = 900;
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false));
   useEffect(() => {
     function onResize() { setIsMobile(window.innerWidth < MOBILE_BREAKPOINT); }
@@ -1130,7 +1143,7 @@ export function App() {
       setNotice('Could not prepare the chart for printing. Please try again.');
     }
   }, [watermark, CANVAS_W, CANVAS_H, printHtml]);
-  // Menu > Print PDF > Print: the pages of the generated PDF, one image per sheet, so the whole
+  // Menu > PDF Pattern > Print: the pages of the generated PDF, one image per sheet, so the whole
   // file (title, notes, chart, abbreviations, instructions, footer) prints exactly as exported.
   const printPdfPages = useCallback((pages) => {
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>Crochet pattern</title>'
@@ -1315,7 +1328,7 @@ export function App() {
     const isPreview = mode === 'preview';
     const isPrint = mode === 'print';
     if (isPrint && printBlockedRef.current) { setNotice('Sorry, printing isn\u2019t available here.'); return; }
-    setPdfGenerating(isPreview ? 'preview' : isPrint ? 'print' : 'export');
+    setPdfGenerating(isPreview ? 'preview' : 'print');
     try {
       // Rich-text pattern details are rasterized the same way the chart
       // itself is (HTML/SVG -> canvas), so the hand-built PDF writer
@@ -1424,9 +1437,6 @@ export function App() {
         const pages = await renderPdfPagesToDataUrls(pdfPagesCaptured || [], 2.5);
         setShowPdfDialog(false);
         printPdfPages(pages);
-      } else {
-        await offerDownload(pdfFilenameFromTitle(pdfTitle), pdfBlob, 'PDF', true);
-        setShowPdfDialog(false);
       }
     } catch (err) {
       // Surface the real browser error (e.g. "SecurityError: Failed to
@@ -1440,7 +1450,7 @@ export function App() {
     } finally {
       setPdfGenerating(false);
     }
-  }, [watermark, direction, uk, pdfTitle, pdfDetailsHtml, pdfYarn, pdfNeedle, pdfGauge, pdfIncludeChart, pdfIncludeAbbr, pdfIncludeInstructions, pdfChartHeading, pdfAbbrHeading, pdfInstructionsHeading, pdfFooterText, startStId, offerDownload, printPdfPages, customInstructionsText, CANVAS_W, CANVAS_H]);
+  }, [watermark, direction, uk, pdfTitle, pdfDetailsHtml, pdfYarn, pdfNeedle, pdfGauge, pdfIncludeChart, pdfIncludeAbbr, pdfIncludeInstructions, pdfChartHeading, pdfAbbrHeading, pdfInstructionsHeading, pdfFooterText, startStId, printPdfPages, customInstructionsText, CANVAS_W, CANVAS_H]);
 
   const exportJson = useCallback(async () => {
     setMenuOpen(false);
@@ -1757,7 +1767,7 @@ export function App() {
                     ['\u25C8 Save to Library', saveToLibrary],
                     ['\u2B07 Save As\u2026', () => { setShowSaveAs(true); setMenuOpen(false); }],
                     ['\u{1F5A8} Print', printPattern],
-                    ['\u{1F5A8} Print PDF\u2026', openPdfDialog],
+                    ['\u{1F4C4} PDF Pattern\u2026', openPdfDialog],
                     ['\u2139 About', () => { setShowAbout(true); setMenuOpen(false); }],
                   ].map(([label, fn]) => (
                       <div key={label} onClick={fn} style={{ padding: '9px 14px', cursor: 'pointer', fontSize: 13 }}
@@ -2239,13 +2249,6 @@ export function App() {
                   {/* Fixed: shown, never editable. */}
                   <span data-testid="file-extension" style={{ fontSize: 13, fontWeight: 600, color: p.sub, whiteSpace: 'nowrap', userSelect: 'none' }}>{FILE_EXT_BY_KIND[exportReady.kind] || ''}</span>
                 </div>
-                {exportReady.kind === 'PDF' && (
-                    <a href={exportReady.dataUrl} target="_blank" rel="noopener noreferrer"
-                       style={{
-                         display: 'block', textAlign: 'center', padding: '10px 14px', borderRadius: 6, background: p.btn, color: p.btnt,
-                         textDecoration: 'none', fontSize: 13, fontWeight: 600, marginBottom: 10,
-                       }}>&#128065; Preview PDF</a>
-                )}
                 <a href={exportReady.dataUrl} download={ensureFileExtension(exportReady.filename, exportReady.kind)} target="_blank" rel="noopener noreferrer"
                    onClick={() => setTimeout(() => setExportReady(null), 300)}
                    style={{
@@ -2270,7 +2273,6 @@ export function App() {
                     ['SVG image', downloadSvg],
                     ['PNG image', exportPng],
                     ['JPG image', exportJpg],
-                    ['PDF document', openPdfDialog],
                   ].map(([label, fn]) => (
                       <button key={label} onClick={() => { setShowSaveAs(false); fn(); }}
                               style={{ padding: '9px 12px', borderRadius: 6, border: `1px solid ${p.bd}`, background: p.cv, color: p.tx, cursor: 'pointer', fontSize: 13, textAlign: 'left' }}>{label}</button>
@@ -2322,7 +2324,7 @@ export function App() {
                   <button onClick={() => { clearPdfPreview(); confirmExportPdf('print'); }} disabled={!!pdfGenerating}
                           style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5 }}>{'\u{1F5A8}'} Print</button>
                   <button onClick={async () => { await offerDownload(pdfPreview.filename, pdfPreview.blob, 'PDF', true); clearPdfPreview(); setShowPdfDialog(false); }}
-                          style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Download</button>
+                          style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Download PDF</button>
                 </div>
                 <div style={{ flex: 1, overflowY: 'auto', background: p.bd, borderRadius: 6, padding: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                   {pdfPreview.pages.map((src, i) => (
@@ -2339,7 +2341,7 @@ export function App() {
         {showPdfDialog && (
             <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
               <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 440, maxWidth: '92vw', border: `1px solid ${p.bd}`, maxHeight: '90vh', overflowY: 'auto' }}>
-                <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 14 }}>Export or print PDF</div>
+                <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 14 }}>PDF Pattern</div>
                 <div style={{ fontSize: 11.5, color: p.sub, marginBottom: 12 }}>The PDF will include this title and any pattern details you add below, plus whichever sections you choose to include further down.</div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>Title</div>
                 <input autoFocus value={pdfTitle} onChange={e => setPdfTitle(e.target.value)}
@@ -2399,14 +2401,8 @@ export function App() {
 
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
                   <button onClick={() => { clearPdfPreview(); setShowPdfDialog(false); }} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
-                  <button onClick={() => confirmExportPdf('preview')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
-                    {pdfGenerating === 'preview' ? 'Generating\u2026' : '\u{1F441} Preview'}
-                  </button>
-                  <button onClick={() => confirmExportPdf('print')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
-                    {pdfGenerating === 'print' ? 'Generating\u2026' : '\u{1F5A8} Print'}
-                  </button>
-                  <button onClick={() => confirmExportPdf('export')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
-                    {pdfGenerating === 'export' ? 'Generating\u2026' : 'Export'}
+                  <button onClick={() => confirmExportPdf('preview')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
+                    {pdfGenerating === 'preview' ? 'Generating\u2026' : 'Generate'}
                   </button>
                 </div>
               </div>

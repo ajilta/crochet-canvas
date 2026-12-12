@@ -84,3 +84,9 @@ src/
     RichTextEditor.jsx, ChartPreview.jsx
     LibraryPage.jsx, HelpPage.jsx, AppErrorBoundary.jsx
 ```
+
+## Copyright
+
+Copyright © 2026 Ajilta. All rights reserved.
+
+No licence is granted to copy, modify or redistribute this code without written permission.
