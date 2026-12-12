@@ -1,4 +1,4 @@
-import { WINANSI_HIGH_MAP } from './pdf.js';
+import { WINANSI_HIGH_MAP } from './pdf';
 
 /* ============================================================
    CHART PREVIEW
@@ -25,8 +25,9 @@ function pdfStringToDisplay(s) {
   return out;
 }
 
-export async function renderPdfPagesToDataUrls(pageStates) {
-  const PAGE_W = 612, PAGE_H = 792, SCALE = 1.5;
+// scale: pixels per PDF point. 1.5 suits the on-screen preview; printing uses a higher value.
+export async function renderPdfPagesToDataUrls(pageStates, scale = 1.5) {
+  const PAGE_W = 612, PAGE_H = 792, SCALE = scale;
   const FONTS = { '/F1': '', '/F2': 'bold ', '/F3': 'italic ' };
   // Decodes the JPEG without creating a blob: URL for an <img> — hosts that
   // restrict img-src (sandboxed artifact frames) can refuse blob: images

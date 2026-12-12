@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StitchSymbol } from '../stitches/symbols.jsx';
-import { MOBILE_PROP_SECTIONS } from './MobilePropertiesPanel.jsx';
-import { PALETTES, PALETTE_ORDER } from '../constants/palettes.js';
+import { StitchSymbol } from '../stitches/symbols';
+import { MOBILE_PROP_SECTIONS } from './MobilePropertiesPanel';
+import { PALETTES, PALETTE_ORDER } from '../constants/palettes';
 
 /* ============================================================
    HELP PAGE
@@ -82,8 +82,8 @@ const HELP_CARDS = [
     desktop: "Menu \u2192 Save As asks which file type you want: Pattern file, SVG, PNG, JPG or PDF. A Save dialog then lets you type the file name. Pattern file saves your whole design as a protected .crochet file. It can\u2019t be read or edited in a text editor, and if a copy is changed or damaged after saving, importing it is refused rather than loading bad data. SVG is a scalable image, and PNG and JPG are screen-sharp pictures; all of them include your watermark if you have set one. Choosing PDF opens a dialog where you set the title, add formatted notes and photos, and fill in Yarn, Needle Size and Gauge. Tick which sections to include (Chart, Abbreviations, Instructions), edit each section\u2019s heading, and add an optional footer printed at the bottom of every page. Keyboard shortcuts are paused while you type in the notes editor. Preview shows the finished pages before you download, and Export or Download then asks for the file name.",
     mobile: "Menu \u2192 Save As asks which file type you want: Pattern file, SVG, PNG, JPG or PDF. A Save dialog then lets you type the file name, and the Download button saves it to your device. Pattern file saves your whole design as a protected .crochet file. It can\u2019t be read or edited in a text editor, and if a copy is changed or damaged after saving, importing it is refused rather than loading bad data. All of them include your watermark if you have set one. Choosing PDF opens a dialog where you set the title, add formatted notes and photos, and fill in Yarn, Needle Size and Gauge. Tick which sections to include (Chart, Abbreviations, Instructions), edit each section\u2019s heading, and add an optional footer printed at the bottom of every page. Keyboard shortcuts are paused while you type in the notes editor. Preview shows the finished pages before you download, and Export or Download then asks for the file name." },
   { title: "Print",
-    desktop: "Menu \u2192 Print sends the chart and its written instructions straight to your browser\u2019s print dialog. In your browser\u2019s print window you can choose \u201cPrint using system dialog\u201d for printer-specific options such as 2-sided. Some embedded viewers block printing altogether, and Print will say so.",
-    mobile: "Menu \u2192 Print sends the chart and its written instructions to your device\u2019s print options. Some phones, tablets and embedded viewers block printing altogether, and Print will say so." },
+    desktop: "Menu \u2192 Print prints just the chart, the drawing on your canvas, through your browser\u2019s print dialog. In your browser\u2019s print window you can choose \u201cPrint using system dialog\u201d for printer-specific options such as 2-sided. To print the whole pattern, with its title, notes, chart, abbreviations and instructions, use Menu \u2192 Print PDF: set up the PDF as you would for Save As, then click Print instead of Export. Some embedded viewers block printing altogether, and Print will say so.",
+    mobile: "Menu \u2192 Print prints just the chart, the drawing on your canvas, through your device\u2019s print options. To print the whole pattern, with its title, notes, chart, abbreviations and instructions, use Menu \u2192 Print PDF: set up the PDF as you would for Save As, then tap Print instead of Export. Some phones, tablets and embedded viewers block printing altogether, and Print will say so." },
   { title: "Import pattern, stitch",
     desktop: "Menu \u2192 Import Pattern File adds a saved design to the canvas. Menu \u2192 Import SVG Stitch places your own artwork on the canvas as an item you can move, resize and rotate. It appears in the written instructions and stitch count under its name, which starts as the file name; select it and change Stitch Name in the properties panel. If a file you import contains anything unsafe, such as hidden program code, you are told what was found and can choose Import cleaned copy (the unsafe parts removed) or Cancel. Very large files are refused.",
     mobile: "Menu \u2192 Import Pattern File adds a saved design to the canvas. Menu \u2192 Import SVG Stitch places your own artwork on the canvas as an item you can move, resize and rotate. It appears in the written instructions and stitch count under its name, which starts as the file name; select it, tap the gear button and change it in the Name tab. If a file you import contains anything unsafe, such as hidden program code, you are told what was found and can choose Import cleaned copy (the unsafe parts removed) or Cancel. Very large files are refused." },
@@ -180,7 +180,7 @@ function mobileChip(p, token) {
    e.g. 'https://www.youtube.com/@yourchannel'. While it is empty the link
    shows on the Help page but does nothing when clicked; once it is filled
    in, it opens that address in a new tab. */
-const YOUTUBE_TUTORIALS_URL = 'https://www.youtube.com/@crochet-designer-app';
+const YOUTUBE_TUTORIALS_URL = '';
 
 /* Desktop: every card is the same fixed height (room for about 12 lines of text). Longer text scrolls
    inside the card, and "Show more" grows the card to show everything (it only appears when the text
@@ -207,76 +207,76 @@ function HelpCard({ card, p, isMobile }) {
   }, [collapsed, card]);
 
   return (
-    <div style={{
-      background: p.pn, border: `1px solid ${p.bd}`, borderRadius: 10, padding: 14, boxSizing: 'border-box',
-      display: 'flex', flexDirection: 'column', height: collapsed ? HELP_CARD_HEIGHT : 'auto',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-        {(HELP_CARD_ICONS[card.title] || (isMobile && HELP_MOBILE_ICONS[card.title])) && (
-          <span aria-hidden="true" style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>
+      <div style={{
+        background: p.pn, border: `1px solid ${p.bd}`, borderRadius: 10, padding: 14, boxSizing: 'border-box',
+        display: 'flex', flexDirection: 'column', height: collapsed ? HELP_CARD_HEIGHT : 'auto',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          {(HELP_CARD_ICONS[card.title] || (isMobile && HELP_MOBILE_ICONS[card.title])) && (
+              <span aria-hidden="true" style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>
             {(HELP_CARD_ICONS[card.title] || []).map(ic => (
-              <Chip key={ic} p={p} kind={ic === 'canvas-handle' || ic === 'theme-dots' ? 'light' : HELP_PLAIN_ICONS.has(ic) ? 'plain' : 'toolbar'}>
-                {ic.startsWith('stitch:') ? <StitchSymbol type={ic.slice(7)} color={p.tbt} size={16} />
-                  : ic === 'theme-dots' ? (
-                    // The five theme dots from the toolbar, in the same order and colours.
-                    <span style={{ display: 'inline-flex', gap: 3 }}>
+                <Chip key={ic} p={p} kind={ic === 'canvas-handle' || ic === 'theme-dots' ? 'light' : HELP_PLAIN_ICONS.has(ic) ? 'plain' : 'toolbar'}>
+                  {ic.startsWith('stitch:') ? <StitchSymbol type={ic.slice(7)} color={p.tbt} size={16} />
+                      : ic === 'theme-dots' ? (
+                              // The five theme dots from the toolbar, in the same order and colours.
+                              <span style={{ display: 'inline-flex', gap: 3 }}>
                       {PALETTE_ORDER.map(k => (
-                        <span key={k} style={{ width: 11, height: 11, borderRadius: '50%', background: PALETTES[k].ac, boxShadow: '0 0 0 1px rgba(0,0,0,.2)' }} />
+                          <span key={k} style={{ width: 11, height: 11, borderRadius: '50%', background: PALETTES[k].ac, boxShadow: '0 0 0 1px rgba(0,0,0,.2)' }} />
                       ))}
                     </span>
-                  )
-                  : ic === 'canvas-handle' ? (
-                    <svg width="14" height="14" viewBox="0 0 14 14">
-                      <path d="M13 1 L1 13 M13 6 L6 13 M13 11 L11 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-                    </svg>
-                  ) : ic}
-              </Chip>
+                          )
+                          : ic === 'canvas-handle' ? (
+                              <svg width="14" height="14" viewBox="0 0 14 14">
+                                <path d="M13 1 L1 13 M13 6 L6 13 M13 11 L11 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                              </svg>
+                          ) : ic}
+                </Chip>
             ))}
-            {isMobile && (HELP_MOBILE_ICONS[card.title] || []).map(t => <React.Fragment key={t}>{mobileChip(p, t)}</React.Fragment>)}
+                {isMobile && (HELP_MOBILE_ICONS[card.title] || []).map(t => <React.Fragment key={t}>{mobileChip(p, t)}</React.Fragment>)}
           </span>
-        )}
-        <div style={{ fontSize: 13, fontWeight: 700, color: p.tx }}>{isMobile && card.titleMobile ? card.titleMobile : card.title}</div>
-      </div>
-      {isMobile && HELP_SHEET_STRIP_CARDS.has(card.title) && (
-        <div aria-hidden="true" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start', margin: '4px 0 10px' }}>
-          {HELP_STRIP_MOBILE.map(({ token, label }) => (
-            <span key={token} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 34, maxWidth: 58, textAlign: 'center' }}>
-              {mobileChip(p, token)}
-              <span style={{ fontSize: 8.5, color: p.sub, lineHeight: 1.15 }}>{label}</span>
-            </span>
-          ))}
+          )}
+          <div style={{ fontSize: 13, fontWeight: 700, color: p.tx }}>{isMobile && card.titleMobile ? card.titleMobile : card.title}</div>
         </div>
-      )}
-      <div ref={bodyRef} style={{
-        fontSize: 12, color: p.sub, lineHeight: 1.55,
-        // Desktop: the body fills the fixed-height card and scrolls inside it when the text is long.
-        flex: collapsed ? 1 : 'none', minHeight: 0, overflowY: collapsed ? 'auto' : 'visible', paddingRight: collapsed ? 4 : 0,
-      }}>{isMobile ? (card.mobile || card.body) : (card.desktop || card.body)}</div>
-      {fixed && overflows && (
-        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}
-          style={{ flexShrink: 0, alignSelf: 'flex-start', marginTop: 6, padding: 0, border: 'none', background: 'none', color: p.ac, cursor: 'pointer', fontSize: 11.5, fontWeight: 700 }}>
-          {expanded ? 'Show less \u25B4' : 'Show more \u25BE'}
-        </button>
-      )}
-    </div>
+        {isMobile && HELP_SHEET_STRIP_CARDS.has(card.title) && (
+            <div aria-hidden="true" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start', margin: '4px 0 10px' }}>
+              {HELP_STRIP_MOBILE.map(({ token, label }) => (
+                  <span key={token} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 34, maxWidth: 58, textAlign: 'center' }}>
+              {mobileChip(p, token)}
+                    <span style={{ fontSize: 8.5, color: p.sub, lineHeight: 1.15 }}>{label}</span>
+            </span>
+              ))}
+            </div>
+        )}
+        <div ref={bodyRef} style={{
+          fontSize: 12, color: p.sub, lineHeight: 1.55,
+          // Desktop: the body fills the fixed-height card and scrolls inside it when the text is long.
+          flex: collapsed ? 1 : 'none', minHeight: 0, overflowY: collapsed ? 'auto' : 'visible', paddingRight: collapsed ? 4 : 0,
+        }}>{isMobile ? (card.mobile || card.body) : (card.desktop || card.body)}</div>
+        {fixed && overflows && (
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}
+                    style={{ flexShrink: 0, alignSelf: 'flex-start', marginTop: 6, padding: 0, border: 'none', background: 'none', color: p.ac, cursor: 'pointer', fontSize: 11.5, fontWeight: 700 }}>
+              {expanded ? 'Show less \u25B4' : 'Show more \u25BE'}
+            </button>
+        )}
+      </div>
   );
 }
 
 export function HelpPage({ p, uk, isMobile }) {
   return (
-    <div style={{ flex: 1, overflow: 'auto', padding: 24, background: p.bg }}>
-      <h2 style={{ margin: '0 0 4px', fontSize: 20, color: p.tx }}>Help</h2>
-      <div style={{ fontSize: 13, color: p.sub, marginBottom: 12 }}>Everything you need to design and share crochet charts.</div>
-      <a
-        href={YOUTUBE_TUTORIALS_URL || '#'}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={YOUTUBE_TUTORIALS_URL ? undefined : (e) => e.preventDefault()}
-        style={{ display: 'inline-block', marginBottom: 18, padding: '8px 14px', borderRadius: 8, background: p.ac, color: p.act, fontSize: 13, fontWeight: 600, textDecoration: 'none' }}
-      >&#9654; Video tutorials on YouTube &#8599;</a>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14, alignItems: isMobile ? 'stretch' : 'start' }}>
-        {HELP_CARDS.map(card => <HelpCard key={card.title} card={card} p={p} isMobile={isMobile} />)}
+      <div style={{ flex: 1, overflow: 'auto', padding: 24, background: p.bg }}>
+        <h2 style={{ margin: '0 0 4px', fontSize: 20, color: p.tx }}>Help</h2>
+        <div style={{ fontSize: 13, color: p.sub, marginBottom: 12 }}>Everything you need to design and share crochet charts.</div>
+        <a
+            href={YOUTUBE_TUTORIALS_URL || '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={YOUTUBE_TUTORIALS_URL ? undefined : (e) => e.preventDefault()}
+            style={{ display: 'inline-block', marginBottom: 18, padding: '8px 14px', borderRadius: 8, background: p.ac, color: p.act, fontSize: 13, fontWeight: 600, textDecoration: 'none' }}
+        >&#9654; Video tutorials on YouTube &#8599;</a>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14, alignItems: isMobile ? 'stretch' : 'start' }}>
+          {HELP_CARDS.map(card => <HelpCard key={card.title} card={card} p={p} isMobile={isMobile} />)}
+        </div>
       </div>
-    </div>
   );
 }

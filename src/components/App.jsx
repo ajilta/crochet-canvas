@@ -1,29 +1,29 @@
 import React, { useState, useRef, useReducer, useEffect, useCallback, useMemo } from 'react';
-import { PALETTES, PALETTE_ORDER } from '../constants/palettes.js';
-import { clamp, historyReducer, uid } from '../utils/helpers.js';
-import { appStorage } from '../utils/storage.js';
-import { cleanLibraryEntry, newSecurityReport, parseSvgNaturalSize, sanitizeImportedSvgMarkup, sanitizeLoadedItems, securityWarning } from '../utils/security.js';
-import { remapRingIds, rotateLineStitches, rotateRingStitches, slideLineStitches, spacingGroups } from '../utils/rings.js';
-import { TEXT_FONT_STACK, buildSvgString, escXmlText, exportBounds, itemHalfExtent, legendSymbolSvgString } from '../export/svgExport.js';
-import { STITCH_MAP, defaultScaleXFor, stitchLabel } from '../stitches/definitions.js';
-import { canvasDimsFor } from '../stitches/dimensions.js';
-import { PropertiesPanel, normalizeHexColor } from './PropertiesPanel.jsx';
-import { EXPORT_RASTER_SCALE, rasterizeSvgToCanvas, sliceCanvasIntoJpegChunks } from '../export/rasterExport.js';
-import { buildInstructionEntries, buildInstructions, directionHint, itemLabel } from '../instructions/buildInstructions.js';
-import { FILE_EXT_BY_KIND, ensureFileExtension, stripTypedExtension, svgToDataUri } from '../utils/files.js';
-import { rasterizeHtmlToCanvas } from '../export/rasterizeHtml.js';
-import { buildPatternPdf, pdfFilenameFromTitle } from '../export/pdf.js';
-import { renderPdfPagesToDataUrls } from '../export/pdfPreview.js';
-import { MAX_IMPORT_FILE_BYTES, MAX_IMPORT_SVG_BYTES, decodePatternFile, encodePatternFile } from '../export/patternFile.js';
-import { ABOUT_PARAGRAPHS, ABOUT_TITLE, LOGO_ASPECT, LOGO_DATA_URI } from '../constants/about.js';
-import { SidebarStitchLibrary } from './SidebarStitchLibrary.jsx';
-import { StitchSymbol } from '../stitches/symbols.jsx';
-import { MobileStitchBar } from './MobileStitchBar.jsx';
-import { MobilePropertiesPanel } from './MobilePropertiesPanel.jsx';
-import { robustCopyText } from '../utils/clipboard.js';
-import { LibraryPage } from './LibraryPage.jsx';
-import { HelpPage } from './HelpPage.jsx';
-import { RichTextEditor } from './RichTextEditor.jsx';
+import { PALETTES, PALETTE_ORDER } from '../constants/palettes';
+import { clamp, historyReducer, uid } from '../utils/helpers';
+import { appStorage } from '../utils/storage';
+import { cleanLibraryEntry, newSecurityReport, parseSvgNaturalSize, sanitizeImportedSvgMarkup, sanitizeLoadedItems, securityWarning } from '../utils/security';
+import { remapRingIds, rotateLineStitches, rotateRingStitches, slideLineStitches, spacingGroups } from '../utils/rings';
+import { TEXT_FONT_STACK, buildSvgString, exportBounds, itemHalfExtent, legendSymbolSvgString } from '../export/svgExport';
+import { STITCH_MAP, defaultScaleXFor, stitchLabel } from '../stitches/definitions';
+import { canvasDimsFor } from '../stitches/dimensions';
+import { PropertiesPanel, normalizeHexColor } from './PropertiesPanel';
+import { EXPORT_RASTER_SCALE, rasterizeSvgToCanvas, sliceCanvasIntoJpegChunks } from '../export/rasterExport';
+import { buildInstructionEntries, buildInstructions, directionHint, itemLabel } from '../instructions/buildInstructions';
+import { FILE_EXT_BY_KIND, ensureFileExtension, stripTypedExtension, svgToDataUri } from '../utils/files';
+import { rasterizeHtmlToCanvas } from '../export/rasterizeHtml';
+import { buildPatternPdf, pdfFilenameFromTitle } from '../export/pdf';
+import { renderPdfPagesToDataUrls } from '../export/pdfPreview';
+import { MAX_IMPORT_FILE_BYTES, MAX_IMPORT_SVG_BYTES, decodePatternFile, encodePatternFile } from '../export/patternFile';
+import { ABOUT_PARAGRAPHS, ABOUT_TITLE, LOGO_ASPECT, LOGO_DATA_URI } from '../constants/about';
+import { SidebarStitchLibrary } from './SidebarStitchLibrary';
+import { StitchSymbol } from '../stitches/symbols';
+import { MobileStitchBar } from './MobileStitchBar';
+import { MobilePropertiesPanel } from './MobilePropertiesPanel';
+import { robustCopyText } from '../utils/clipboard';
+import { LibraryPage } from './LibraryPage';
+import { HelpPage } from './HelpPage';
+import { RichTextEditor } from './RichTextEditor';
 
 /* ============================================================
    MAIN APP
@@ -222,15 +222,15 @@ export function App() {
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
         Promise.resolve()
-          .then(() => appStorage.set(key, JSON.stringify(value)))
-          .catch(e => {
-            console.warn('Autosave failed for', key, e);
-            // Tell the person once per session; repeating it on every edit would be noise.
-            if (!saveWarnedRef.current) {
-              saveWarnedRef.current = true;
-              setNotice('Your browser couldn\u2019t save your work automatically (its storage may be full or blocked). Use Menu \u2192 Save As to keep a copy of your pattern.');
-            }
-          });
+            .then(() => appStorage.set(key, JSON.stringify(value)))
+            .catch(e => {
+              console.warn('Autosave failed for', key, e);
+              // Tell the person once per session; repeating it on every edit would be noise.
+              if (!saveWarnedRef.current) {
+                saveWarnedRef.current = true;
+                setNotice('Your browser couldn\u2019t save your work automatically (its storage may be full or blocked). Use Menu \u2192 Save As to keep a copy of your pattern.');
+              }
+            });
       }, DEBOUNCE_MS);
       return () => { if (timerRef.current) clearTimeout(timerRef.current); };
     }, [key, value, ready]);
@@ -1055,11 +1055,11 @@ export function App() {
   const mergeItemsIntoCanvas = useCallback((incomingItems, incomingStartStId) => {
     const idMap = {};
     const cleaned = remapRingIds(sanitizeLoadedItems(incomingItems)
-      .map(it => {
-        const newId = uid();
-        idMap[it.id] = newId;
-        return { ...it, id: newId };
-      }));
+        .map(it => {
+          const newId = uid();
+          idMap[it.id] = newId;
+          return { ...it, id: newId };
+        }));
     if (cleaned.length === 0) return { addedCount: 0 };
     setItems(cur => [...cur, ...cleaned]);
     setSelIds(cleaned.map(it => it.id));
@@ -1103,6 +1103,14 @@ export function App() {
   // on Print explains that instead of repeating a call the browser will
   // only ignore (and log a console warning for) again.
   const printBlockedRef = useRef(false);
+  // Hands a finished HTML document to the hidden print frame; onPrintFrameLoad then prints it.
+  const printHtml = useCallback((html) => {
+    const frame = printFrameRef.current;
+    if (!frame) throw new Error('no print frame');
+    printPendingRef.current = true;
+    frame.srcdoc = html;
+  }, []);
+  // Menu > Print: only the chart (the drawing on the canvas), scaled to fit one page.
   const printPattern = useCallback(async () => {
     setMenuOpen(false);
     if (itemsR.current.length === 0) { setNotice('There is nothing on the canvas to print yet.'); return; }
@@ -1112,21 +1120,27 @@ export function App() {
       const xb = exportBounds(itemsR.current, CANVAS_W, CANVAS_H);
       const canvas = await rasterizeSvgToCanvas(svg, xb.w, xb.h, EXPORT_RASTER_SCALE, '#ffffff');
       const imgUrl = canvas.toDataURL('image/png');
-      const lines = customInstructionsText !== null ? customInstructionsText.split('\n') : buildInstructions(itemsR.current, startStId, direction, uk);
-      const html = '<!doctype html><html><head><meta charset="utf-8"><title>Crochet pattern</title>'
-        + '<style>@page{margin:14mm}body{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#1c1c1c;margin:0}'
-        + 'img{max-width:100%;height:auto;display:block}h2{font-size:14px;margin:16px 0 6px}p{margin:4px 0;line-height:1.5}</style></head><body>'
-        + '<img src="' + imgUrl + '" alt="Crochet chart" />'
-        + (lines.length ? '<h2>Instructions</h2>' + lines.map(l => '<p>' + escXmlText(l) + '</p>').join('') : '')
-        + '</body></html>';
-      const frame = printFrameRef.current;
-      if (!frame) throw new Error('no print frame');
-      printPendingRef.current = true;
-      frame.srcdoc = html;
+      const html = '<!doctype html><html><head><meta charset="utf-8"><title>Crochet chart</title>'
+          + '<style>@page{margin:14mm}html,body{margin:0}'
+          + 'img{display:block;margin:0 auto;max-width:100%;max-height:245mm;width:auto;height:auto}</style></head><body>'
+          + '<img src="' + imgUrl + '" alt="Crochet chart" />'
+          + '</body></html>';
+      printHtml(html);
     } catch (err) {
       setNotice('Could not prepare the chart for printing. Please try again.');
     }
-  }, [watermark, customInstructionsText, startStId, direction, uk, CANVAS_W, CANVAS_H]);
+  }, [watermark, CANVAS_W, CANVAS_H, printHtml]);
+  // Menu > Print PDF > Print: the pages of the generated PDF, one image per sheet, so the whole
+  // file (title, notes, chart, abbreviations, instructions, footer) prints exactly as exported.
+  const printPdfPages = useCallback((pages) => {
+    const html = '<!doctype html><html><head><meta charset="utf-8"><title>Crochet pattern</title>'
+        + '<style>@page{margin:0}html,body{margin:0}'
+        + 'img{display:block;width:100%;height:auto;break-after:page;page-break-after:always}'
+        + 'img:last-child{break-after:auto;page-break-after:auto}</style></head><body>'
+        + pages.map((src, i) => '<img src="' + src + '" alt="Page ' + (i + 1) + '" />').join('')
+        + '</body></html>';
+    printHtml(html);
+  }, [printHtml]);
   const onPrintFrameLoad = useCallback(() => {
     if (!printPendingRef.current) return;
     printPendingRef.current = false;
@@ -1299,7 +1313,9 @@ export function App() {
   }, [watermark.text]);
   const confirmExportPdf = useCallback(async (mode) => {
     const isPreview = mode === 'preview';
-    setPdfGenerating(isPreview ? 'preview' : 'export');
+    const isPrint = mode === 'print';
+    if (isPrint && printBlockedRef.current) { setNotice('Sorry, printing isn\u2019t available here.'); return; }
+    setPdfGenerating(isPreview ? 'preview' : isPrint ? 'print' : 'export');
     try {
       // Rich-text pattern details are rasterized the same way the chart
       // itself is (HTML/SVG -> canvas), so the hand-built PDF writer
@@ -1339,8 +1355,8 @@ export function App() {
       const DETAILS_FIRST_CHUNK_HEIGHT_PX = (792 - 40 - 28 - 66) * DETAILS_RASTER_SCALE;
       const detailsCanvas = await rasterizeHtmlToCanvas(pdfDetailsHtml, 532, DETAILS_RASTER_SCALE);
       const detailsChunks = detailsCanvas
-        ? await sliceCanvasIntoJpegChunks(detailsCanvas, DETAILS_PAGE_USABLE_HEIGHT_PX, 0.92, DETAILS_FIRST_CHUNK_HEIGHT_PX)
-        : [];
+          ? await sliceCanvasIntoJpegChunks(detailsCanvas, DETAILS_PAGE_USABLE_HEIGHT_PX, 0.92, DETAILS_FIRST_CHUNK_HEIGHT_PX)
+          : [];
       // Chart rasterization is skipped entirely when the Chart toggle is
       // off — jpegBytes stays null and buildPatternPdf's own "is there a
       // chart" check (if (jpegBytes && jpegW && jpegH)) already omits the
@@ -1403,6 +1419,11 @@ export function App() {
       if (isPreview) {
         const pages = await renderPdfPagesToDataUrls(pdfPagesCaptured || []);
         setPdfPreview({ pages, blob: pdfBlob, filename: pdfFilenameFromTitle(pdfTitle) });
+      } else if (isPrint) {
+        // Higher resolution than the on-screen preview, since this goes to paper.
+        const pages = await renderPdfPagesToDataUrls(pdfPagesCaptured || [], 2.5);
+        setShowPdfDialog(false);
+        printPdfPages(pages);
       } else {
         await offerDownload(pdfFilenameFromTitle(pdfTitle), pdfBlob, 'PDF', true);
         setShowPdfDialog(false);
@@ -1419,7 +1440,7 @@ export function App() {
     } finally {
       setPdfGenerating(false);
     }
-  }, [watermark, direction, uk, pdfTitle, pdfDetailsHtml, pdfYarn, pdfNeedle, pdfGauge, pdfIncludeChart, pdfIncludeAbbr, pdfIncludeInstructions, pdfChartHeading, pdfAbbrHeading, pdfInstructionsHeading, pdfFooterText, startStId, offerDownload, customInstructionsText, CANVAS_W, CANVAS_H]);
+  }, [watermark, direction, uk, pdfTitle, pdfDetailsHtml, pdfYarn, pdfNeedle, pdfGauge, pdfIncludeChart, pdfIncludeAbbr, pdfIncludeInstructions, pdfChartHeading, pdfAbbrHeading, pdfInstructionsHeading, pdfFooterText, startStId, offerDownload, printPdfPages, customInstructionsText, CANVAS_W, CANVAS_H]);
 
   const exportJson = useCallback(async () => {
     setMenuOpen(false);
@@ -1615,8 +1636,8 @@ export function App() {
       if (!skippedInitial) { skippedInitial = true; return; }
       const { width, height } = entry.contentRect;
       setInstrSize(prev => (Math.round(width) === Math.round(prev.w) && Math.round(height) === Math.round(prev.h))
-        ? prev
-        : { w: Math.round(width), h: Math.round(height) });
+          ? prev
+          : { w: Math.round(width), h: Math.round(height) });
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -1661,342 +1682,343 @@ export function App() {
 
   function TBtn({ active, onClick, title, label, children, danger }) {
     return (
-      <button
-        onClick={onClick}
-        title={title} aria-label={label || title}
-        style={{
-          height: 30, minWidth: 30, padding: '0 8px', borderRadius: 6,
-          background: active ? p.ac : 'rgba(255,255,255,.08)',
-          color: active ? p.act : p.tbt,
-          border: active ? `1.5px solid ${p.act}` : '1.5px solid transparent',
-          cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', gap: 4,
-          opacity: danger ? 0.9 : 1,
-          flexShrink: 0,
-        }}
-      >{children}</button>
+        <button
+            onClick={onClick}
+            title={title} aria-label={label || title}
+            style={{
+              height: 30, minWidth: 30, padding: '0 8px', borderRadius: 6,
+              background: active ? p.ac : 'rgba(255,255,255,.08)',
+              color: active ? p.act : p.tbt,
+              border: active ? `1.5px solid ${p.act}` : '1.5px solid transparent',
+              cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', gap: 4,
+              opacity: danger ? 0.9 : 1,
+              flexShrink: 0,
+            }}
+        >{children}</button>
     );
   }
 
   return (
-    <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', background: p.bg, color: p.tx, fontFamily: "'Segoe UI', system-ui, sans-serif", overflow: 'hidden' }}>
-      <input ref={fileInputRef} type="file" accept=".crochet,.json,application/json,application/octet-stream" style={{ display: 'none' }} onChange={onImportFile} />
-      <input ref={svgFileInputRef} type="file" accept="image/svg+xml,.svg" style={{ display: 'none' }} onChange={onImportSvgFile} />
-      <a ref={downloadAnchorRef} style={{ display: 'none' }} rel="noopener">hidden download link</a>
-      <iframe ref={printFrameRef} title="print" onLoad={onPrintFrameLoad} style={{ position: 'fixed', left: -9999, top: 0, width: 0, height: 0, border: 0 }} />
+      <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', background: p.bg, color: p.tx, fontFamily: "'Segoe UI', system-ui, sans-serif", overflow: 'hidden' }}>
+        <input ref={fileInputRef} type="file" accept=".crochet,.json,application/json,application/octet-stream" style={{ display: 'none' }} onChange={onImportFile} />
+        <input ref={svgFileInputRef} type="file" accept="image/svg+xml,.svg" style={{ display: 'none' }} onChange={onImportSvgFile} />
+        <a ref={downloadAnchorRef} style={{ display: 'none' }} rel="noopener">hidden download link</a>
+        <iframe ref={printFrameRef} title="print" onLoad={onPrintFrameLoad} style={{ position: 'fixed', left: -9999, top: 0, width: 0, height: 0, border: 0 }} />
 
-      <div
-        onScroll={isMobile ? () => setMenuOpen(false) : undefined}
-        style={{
-          height: isMobile ? 46 : 'auto', minHeight: 46, background: p.tb, color: p.tbt, display: 'flex', alignItems: 'center', padding: isMobile ? '0 10px' : '4px 10px', gap: 8, position: 'relative', zIndex: 50,
-          // Desktop layout: let the toolbar wrap onto a second row when the window is too
-          // narrow for every button, instead of clipping the right-hand items (Design,
-          // Instructions, Library, Help, zoom) with no way to scroll to them.
-          flexWrap: isMobile ? 'nowrap' : 'wrap', rowGap: 4,
-          overflowX: isMobile ? 'auto' : 'visible', overflowY: isMobile ? 'hidden' : 'visible', WebkitOverflowScrolling: 'touch',
-        }}>
-        <div ref={menuBtnRef} style={{ position: 'relative', flexShrink: 0 }}>
-          <TBtn onClick={() => {
-            if (!menuOpen && menuBtnRef.current) {
-              // Measure just before opening so the fixed-position dropdown
-              // (below) can anchor itself under the real button location —
-              // getBoundingClientRect is viewport-relative, which is exactly
-              // what position:fixed needs, and sidesteps the toolbar's own
-              // scroll offset entirely rather than trying to compensate for
-              // it. This used to run only on mobile (isMobile gated both
-              // the measurement AND which positioning strategy the dropdown
-              // below used — 'fixed' here, bare 'absolute' on desktop), but
-              // isMobile is just window.innerWidth < 900, and Chrome's
-              // "Request Desktop Site" on a phone changes how the page's
-              // viewport is laid out and zoomed without necessarily keeping
-              // that check in sync with where things actually render on
-              // screen — which was making the desktop-positioned dropdown
-              // open somewhere off the visible, zoomed page. Using the same
-              // measured position:fixed approach unconditionally removes
-              // that dependency on the breakpoint entirely: it's correct
-              // regardless of viewport width, zoom, or toolbar scroll state,
-              // so there's no longer a separate "desktop" code path for
-              // this to fall out of sync with.
-              setMenuBtnRect(menuBtnRef.current.getBoundingClientRect());
-            }
-            setMenuOpen(v => !v);
-          }} title="Menu">&#9776;</TBtn>
-          {menuOpen && (
-            <div style={{
-              position: 'fixed',
-              top: menuBtnRect ? menuBtnRect.bottom + 4 : 46,
-              left: menuBtnRect ? menuBtnRect.left : 10,
-              background: p.pn, color: p.tx, border: `1px solid ${p.bd}`, borderRadius: 8, minWidth: 190,
-              boxShadow: '0 8px 24px rgba(0,0,0,.25)', overflow: 'hidden', zIndex: 95,
+        <div
+            onScroll={isMobile ? () => setMenuOpen(false) : undefined}
+            style={{
+              height: isMobile ? 46 : 'auto', minHeight: 46, background: p.tb, color: p.tbt, display: 'flex', alignItems: 'center', padding: isMobile ? '0 10px' : '4px 10px', gap: 8, position: 'relative', zIndex: 50,
+              // Desktop layout: let the toolbar wrap onto a second row when the window is too
+              // narrow for every button, instead of clipping the right-hand items (Design,
+              // Instructions, Library, Help, zoom) with no way to scroll to them.
+              flexWrap: isMobile ? 'nowrap' : 'wrap', rowGap: 4,
+              overflowX: isMobile ? 'auto' : 'visible', overflowY: isMobile ? 'hidden' : 'visible', WebkitOverflowScrolling: 'touch',
             }}>
-              {[
-                ['\u25FB New Canvas', newCanvas],
-                ['\u2B06 Import Pattern File', triggerImport],
-                ['\u2B06 Import SVG Stitch', triggerImportSvg],
-                ['\u{1F516} Add Watermark', () => { setShowWatermarkDialog(true); setMenuOpen(false); }],
-                ['\u25C8 Save to Library', saveToLibrary],
-                ['\u2B07 Save As\u2026', () => { setShowSaveAs(true); setMenuOpen(false); }],
-                ['\u{1F5A8} Print', printPattern],
-                ['\u2139 About', () => { setShowAbout(true); setMenuOpen(false); }],
-              ].map(([label, fn]) => (
-                <div key={label} onClick={fn} style={{ padding: '9px 14px', cursor: 'pointer', fontSize: 13 }}
-                  onMouseEnter={e => e.currentTarget.style.background = p.hi}
-                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>{label}</div>
-              ))}
-            </div>
-          )}
-        </div>
-        <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: 0.3, marginRight: 6, whiteSpace: 'nowrap', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 7 }}><img src={LOGO_DATA_URI} alt="Splendid Expressions logo" draggable={false} style={{ height: 26, width: 26 * LOGO_ASPECT, display: 'block' }} />Crochet Designer</div>
+          <div ref={menuBtnRef} style={{ position: 'relative', flexShrink: 0 }}>
+            <TBtn onClick={() => {
+              if (!menuOpen && menuBtnRef.current) {
+                // Measure just before opening so the fixed-position dropdown
+                // (below) can anchor itself under the real button location —
+                // getBoundingClientRect is viewport-relative, which is exactly
+                // what position:fixed needs, and sidesteps the toolbar's own
+                // scroll offset entirely rather than trying to compensate for
+                // it. This used to run only on mobile (isMobile gated both
+                // the measurement AND which positioning strategy the dropdown
+                // below used — 'fixed' here, bare 'absolute' on desktop), but
+                // isMobile is just window.innerWidth < 900, and Chrome's
+                // "Request Desktop Site" on a phone changes how the page's
+                // viewport is laid out and zoomed without necessarily keeping
+                // that check in sync with where things actually render on
+                // screen — which was making the desktop-positioned dropdown
+                // open somewhere off the visible, zoomed page. Using the same
+                // measured position:fixed approach unconditionally removes
+                // that dependency on the breakpoint entirely: it's correct
+                // regardless of viewport width, zoom, or toolbar scroll state,
+                // so there's no longer a separate "desktop" code path for
+                // this to fall out of sync with.
+                setMenuBtnRect(menuBtnRef.current.getBoundingClientRect());
+              }
+              setMenuOpen(v => !v);
+            }} title="Menu">&#9776;</TBtn>
+            {menuOpen && (
+                <div style={{
+                  position: 'fixed',
+                  top: menuBtnRect ? menuBtnRect.bottom + 4 : 46,
+                  left: menuBtnRect ? menuBtnRect.left : 10,
+                  background: p.pn, color: p.tx, border: `1px solid ${p.bd}`, borderRadius: 8, minWidth: 190,
+                  boxShadow: '0 8px 24px rgba(0,0,0,.25)', overflow: 'hidden', zIndex: 95,
+                }}>
+                  {[
+                    ['\u25FB New Canvas', newCanvas],
+                    ['\u2B06 Import Pattern File', triggerImport],
+                    ['\u2B06 Import SVG Stitch', triggerImportSvg],
+                    ['\u{1F516} Add Watermark', () => { setShowWatermarkDialog(true); setMenuOpen(false); }],
+                    ['\u25C8 Save to Library', saveToLibrary],
+                    ['\u2B07 Save As\u2026', () => { setShowSaveAs(true); setMenuOpen(false); }],
+                    ['\u{1F5A8} Print', printPattern],
+                    ['\u{1F5A8} Print PDF\u2026', openPdfDialog],
+                    ['\u2139 About', () => { setShowAbout(true); setMenuOpen(false); }],
+                  ].map(([label, fn]) => (
+                      <div key={label} onClick={fn} style={{ padding: '9px 14px', cursor: 'pointer', fontSize: 13 }}
+                           onMouseEnter={e => e.currentTarget.style.background = p.hi}
+                           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>{label}</div>
+                  ))}
+                </div>
+            )}
+          </div>
+          <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: 0.3, marginRight: 6, whiteSpace: 'nowrap', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 7 }}><img src={LOGO_DATA_URI} alt="Splendid Expressions logo" draggable={false} style={{ height: 26, width: 26 * LOGO_ASPECT, display: 'block' }} />Crochet Designer</div>
 
-        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
-        {/* Select is a toggle: on (highlighted) = dragging empty canvas draws a selection box; off
+          <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
+          {/* Select is a toggle: on (highlighted) = dragging empty canvas draws a selection box; off
             (same arrow, not highlighted) = dragging scrolls the canvas instead. From a drawing
             tool it just returns to Select. */}
-        <TBtn active={tool === 'select' || tool === 'draw' || tool === 'circle' || tool === 'line'}
-          onClick={() => { if (tool === 'select') setTool('pan'); else { setTool('select'); setDrawType(null); } }}
-          title={tool === 'pan' ? 'Select is off: dragging scrolls the canvas. Click to turn Select on (S)' : 'Select (S): drag to select several stitches. Click again to turn Select off and scroll by dragging (H)'}>&#8598;</TBtn>
-        <TBtn active={tool === 'erase'} onClick={() => toggleTool('erase')} title="Erase (E)">&#10005;</TBtn>
-        <TBtn active={tool === 'text'} onClick={() => toggleTool('text')} title="Text (T)">T</TBtn>
-        <TBtn active={tool === 'start'} onClick={() => toggleTool('start')} title="Mark start stitch">&#9733;</TBtn>
-        <TBtn active={tool === 'circle'} onClick={() => toggleShapeTool('circle')} title="Circle: drag to lay the selected stitch in a ring — pick a stitch below first">&#9711;</TBtn>
-        <TBtn active={tool === 'line'} onClick={() => toggleShapeTool('line')} title="Line: drag to lay the selected stitch along a straight line — pick a stitch below first">&#9585;</TBtn>
+          <TBtn active={tool === 'select' || tool === 'draw' || tool === 'circle' || tool === 'line'}
+                onClick={() => { if (tool === 'select') setTool('pan'); else { setTool('select'); setDrawType(null); } }}
+                title={tool === 'pan' ? 'Select is off: dragging scrolls the canvas. Click to turn Select on (S)' : 'Select (S): drag to select several stitches. Click again to turn Select off and scroll by dragging (H)'}>&#8598;</TBtn>
+          <TBtn active={tool === 'erase'} onClick={() => toggleTool('erase')} title="Erase (E)">&#10005;</TBtn>
+          <TBtn active={tool === 'text'} onClick={() => toggleTool('text')} title="Text (T)">T</TBtn>
+          <TBtn active={tool === 'start'} onClick={() => toggleTool('start')} title="Mark start stitch">&#9733;</TBtn>
+          <TBtn active={tool === 'circle'} onClick={() => toggleShapeTool('circle')} title="Circle: drag to lay the selected stitch in a ring — pick a stitch below first">&#9711;</TBtn>
+          <TBtn active={tool === 'line'} onClick={() => toggleShapeTool('line')} title="Line: drag to lay the selected stitch along a straight line — pick a stitch below first">&#9585;</TBtn>
 
-        {(tool === 'draw' || tool === 'circle' || tool === 'line') && drawType && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,.08)', padding: '3px 8px', borderRadius: 6, flexShrink: 0 }}>
-            <span style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{tool === 'circle' ? '\u25EF ' : tool === 'line' ? '\u2571 ' : ''}{stitchLabel(drawType, uk, true)}</span>
-            <span title="Spacing between stitches along the path, circle, or line" style={{ fontSize: 11, opacity: 0.75, whiteSpace: 'nowrap' }}>Gap</span>
-            <input type="range" aria-label="Spacing between stitches" min={20} max={80} value={drawGap} onChange={e => setDrawGap(Number(e.target.value))} style={{ width: 70 }} />
-            <button aria-label="Exit draw mode" title="Exit draw mode" onClick={() => { setTool('select'); setDrawType(null); }} style={{ background: 'transparent', border: 'none', color: p.tbt, cursor: 'pointer', fontSize: 13, flexShrink: 0 }}>&#10005;</button>
-          </div>
-        )}
-
-        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
-        <TBtn active={grid} onClick={() => setGrid(v => !v)} title="Grid toggle (G)">&#8862;</TBtn>
-
-        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
-        <TBtn active={!uk} onClick={() => setUk(false)} title="US terminology">US</TBtn>
-        <TBtn active={uk} onClick={() => setUk(true)} title="UK terminology">UK</TBtn>
-
-        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
-        <TBtn onClick={() => dp({ t: 'UNDO' })} title="Undo (Ctrl+Z)" label={hist.past.length > 0 ? `Undo (Ctrl+Z), ${hist.past.length} steps available` : undefined}>&#8617; {hist.past.length > 0 ? hist.past.length : ''}</TBtn>
-        <TBtn onClick={() => dp({ t: 'REDO' })} title="Redo (Ctrl+Y)">&#8618; {hist.future.length > 0 ? hist.future.length : ''}</TBtn>
-        <TBtn onClick={clearCanvas} title="Clear all stitches from the canvas" danger>Clear</TBtn>
-
-        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
-        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-          {PALETTE_ORDER.map(k => (
-            <div key={k} onClick={() => setPaletteKey(k)} title={PALETTES[k].name}
-              style={{ width: 16, height: 16, borderRadius: '50%', background: PALETTES[k].ac, cursor: 'pointer', border: paletteKey === k ? `2px solid ${p.tbt}` : '2px solid transparent', flexShrink: 0 }} />
-          ))}
-        </div>
-
-        {!isMobile && <div style={{ flex: 1 }} />}
-
-        <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
-          <TBtn active={page === 'design'} onClick={() => setPage('design')}>Design</TBtn>
-          <TBtn active={showInstr} onClick={() => setShowInstr(v => !v)} title="Toggle the pattern instructions panel">Instructions</TBtn>
-          <TBtn active={page === 'library'} onClick={() => setPage('library')}>Library</TBtn>
-          <TBtn active={page === 'help'} onClick={() => setPage('help')}>Help</TBtn>
-        </div>
-
-        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
-        <TBtn onClick={zoomOut} title="Zoom out">&#8722;</TBtn>
-        <div style={{ fontSize: 12, minWidth: 40, textAlign: 'center', flexShrink: 0 }}>{Math.round(zoom * 100)}%</div>
-        <TBtn onClick={zoomIn} title="Zoom in">&#43;</TBtn>
-      </div>
-
-      {page === 'design' && (
-        <React.Fragment>
-        <div style={{ flex: 1, display: 'flex', flexDirection: isMobile ? 'column' : 'row', minHeight: 0 }}>
-          {!isMobile && (
-            <SidebarStitchLibrary
-              p={p} uk={uk}
-              tool={tool} drawType={drawType} selectMobileDrawStitch={selectMobileDrawStitch}
-              library={library} loadFromLibrary={loadFromLibrary} deleteFromLibrary={deleteFromLibrary}
-              askConfirm={askConfirm}
-            />
+          {(tool === 'draw' || tool === 'circle' || tool === 'line') && drawType && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,.08)', padding: '3px 8px', borderRadius: 6, flexShrink: 0 }}>
+                <span style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{tool === 'circle' ? '\u25EF ' : tool === 'line' ? '\u2571 ' : ''}{stitchLabel(drawType, uk, true)}</span>
+                <span title="Spacing between stitches along the path, circle, or line" style={{ fontSize: 11, opacity: 0.75, whiteSpace: 'nowrap' }}>Gap</span>
+                <input type="range" aria-label="Spacing between stitches" min={20} max={80} value={drawGap} onChange={e => setDrawGap(Number(e.target.value))} style={{ width: 70 }} />
+                <button aria-label="Exit draw mode" title="Exit draw mode" onClick={() => { setTool('select'); setDrawType(null); }} style={{ background: 'transparent', border: 'none', color: p.tbt, cursor: 'pointer', fontSize: 13, flexShrink: 0 }}>&#10005;</button>
+              </div>
           )}
 
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
-            <div
-              ref={wrapRef}
-              onPointerDownCapture={onCanvasPointerDownCapture}
-              onPointerDown={onCanvasPointerDown}
-              tabIndex={0} aria-label="Pattern canvas"
-              style={{ flex: 1, overflow: 'auto', outline: 'none', position: 'relative', background: p.bg, cursor: tool === 'pan' ? 'grab' : tool === 'text' ? 'text' : tool === 'erase' ? 'not-allowed' : (tool === 'draw' || tool === 'circle' || tool === 'line') ? 'crosshair' : 'default' }}
-            >
-              {loading && (
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: p.sub, fontSize: 13, zIndex: 40, background: p.bg }}>Loading&hellip;</div>
-              )}
-              <div style={{ width: (canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W) * zoom, height: (canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H) * zoom, position: 'relative' }}>
-                <div style={{
-                  width: canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W, height: canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H,
-                  transform: `scale(${zoom})`, transformOrigin: '0 0', position: 'absolute', top: 0, left: 0, background: p.cv, boxShadow: '0 0 0 1px ' + p.bd,
-                  // touch-action was 'auto' in select mode specifically —
-                  // meaning the browser was free to interpret a drag here as
-                  // its own native pan/scroll gesture instead of handing a
-                  // clean pointermove stream to onCanvasMouseDownSelect. For
-                  // a mouse this mostly went unnoticed, but a stylus's
-                  // gesture-recognition heuristics are quick to claim a
-                  // single-pointer drag for native scrolling under
-                  // touch-action:auto, which silently swallowed rubber-band
-                  // select — pointerdown still fired, but no box ever got
-                  // drawn because the browser, not this app, was handling
-                  // the gesture. Every other tool in this file already uses
-                  // 'none' for exactly this reason; select needs it just as
-                  // much, since it's doing its own custom drag too. Panning
-                  // the canvas is already handled by this element's own
-                  // overflow:auto ancestor plus the explicit onWheel zoom
-                  // handler, neither of which depends on touch-action, so
-                  // nothing relies on 'auto' here.
-                  touchAction: 'none',
-                }}>
-                  {grid && (
-                    <svg width={canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W} height={canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H} style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }}>
-                      <defs>
-                        <pattern id="gridPattern" width="50" height="50" patternUnits="userSpaceOnUse">
-                          <path d="M 50 0 L 0 0 0 50" fill="none" stroke={p.bd} strokeWidth="1" opacity="0.5" />
-                        </pattern>
-                      </defs>
-                      <rect width={canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W} height={canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H} fill="url(#gridPattern)" />
-                    </svg>
-                  )}
+          <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
+          <TBtn active={grid} onClick={() => setGrid(v => !v)} title="Grid toggle (G)">&#8862;</TBtn>
 
-                  {watermark.text && (
-                    <div style={{
-                      position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%) rotate(-30deg)',
-                      fontSize: 46, color: '#000', opacity: (watermark.opacity || 15) / 100, whiteSpace: 'nowrap', pointerEvents: 'none', fontWeight: 700,
-                    }}>{watermark.text}</div>
-                  )}
+          <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
+          <TBtn active={!uk} onClick={() => setUk(false)} title="US terminology">US</TBtn>
+          <TBtn active={uk} onClick={() => setUk(true)} title="UK terminology">UK</TBtn>
 
-                  {items.map(it => {
-                    const isSel = selIds.includes(it.id);
-                    if (it.type === 'text') {
-                      return (
-                        <div key={it.id} onPointerDown={e => onItemMouseDown(e, it)} onDoubleClick={e => { e.stopPropagation(); startEditText(it); }}
-                          style={{
-                            position: 'absolute', left: it.x, top: it.y, transform: `translate(-50%,-50%) rotate(${it.rotation || 0}deg)`,
-                            fontSize: it.fontSize || 16, fontFamily: TEXT_FONT_STACK, color: it.color || p.st, cursor: 'move', userSelect: 'none', touchAction: 'none',
-                            outline: isSel ? `2px solid ${p.ac}` : 'none', outlineOffset: 3, padding: 2, whiteSpace: 'nowrap',
-                          }}>{it.content}</div>
-                      );
-                    }
-                    if (it.type === 'customSvg') {
-                      const svgW = it.svgW || 38, svgH = it.svgH || 38;
-                      const cEffW = svgW * (it.scaleX || 1), cEffH = svgH * (it.scaleY || 1);
-                      const cRot = it.rotation || 0;
-                      return (
-                        <div key={it.id} onPointerDown={e => onItemMouseDown(e, it)}
-                          style={{ position: 'absolute', left: it.x - cEffW / 2, top: it.y - cEffH / 2, width: cEffW, height: cEffH, cursor: tool === 'pan' ? 'grab' : tool === 'erase' ? 'not-allowed' : 'move', outline: isSel ? `2px solid ${p.ac}` : 'none', outlineOffset: 2, borderRadius: 6, transform: cRot ? `rotate(${cRot}deg)` : undefined, touchAction: 'none' }}>
-                          <img src={it.svgDataUri} alt="" draggable={false}
-                            style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none', userSelect: 'none' }} />
-                          {startStId === it.id && (
-                            <div style={{ position: 'absolute', top: -5, left: -5, right: -5, bottom: -5, borderRadius: '50%', border: '2px solid #d64545', pointerEvents: 'none' }} />
-                          )}
-                        </div>
-                      );
-                    }
-                    const isStart = startStId === it.id;
-                    const dims = canvasDimsFor(it.type);
-                    const rot = it.rotation || 0;
-                    // The outer box (and thus the selection outline and the
-                    // click/drag hit-area) is sized to the stitch's ACTUAL
-                    // rendered footprint — its base dimensions multiplied by
-                    // scaleX/scaleY — not just the base dimensions. Without
-                    // this, stretching a stitch via the Width/Height sliders
-                    // made its visual size grow or shrink while the
-                    // selection outline stayed pinned to the original,
-                    // unscaled size, so the outline no longer matched what
-                    // was actually drawn.
-                    const effW = dims.w * (it.scaleX || 1);
-                    const effH = dims.h * (it.scaleY || 1);
-                    return (
-                      <div key={it.id} onPointerDown={e => onItemMouseDown(e, it)}
-                        style={{ position: 'absolute', left: it.x - effW / 2, top: it.y - effH / 2, width: effW, height: effH, cursor: tool === 'pan' ? 'grab' : tool === 'erase' ? 'not-allowed' : 'move', outline: isSel ? `2px solid ${p.ac}` : 'none', outlineOffset: 2, borderRadius: 6, transform: rot ? `rotate(${rot}deg)` : undefined, touchAction: 'none' }}>
-                        <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}>
-                          <StitchSymbol type={it.type} color={it.color || p.st} canvas scaleX={it.scaleX} scaleY={it.scaleY} curve={it.curve} />
-                        </div>
-                        {isStart && (
-                          <>
-                            <div style={{ position: 'absolute', top: -5, left: -5, right: -5, bottom: -5, borderRadius: '50%', border: '2px solid #d64545', pointerEvents: 'none' }} />
-                            <div style={{ position: 'absolute', top: -18, left: '50%', transform: `translateX(-50%) rotate(${-rot}deg)`, transformOrigin: 'center bottom', fontSize: 8, fontWeight: 800, color: '#d64545', letterSpacing: 0.5, whiteSpace: 'nowrap' }}>START</div>
-                          </>
+          <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
+          <TBtn onClick={() => dp({ t: 'UNDO' })} title="Undo (Ctrl+Z)" label={hist.past.length > 0 ? `Undo (Ctrl+Z), ${hist.past.length} steps available` : undefined}>&#8617; {hist.past.length > 0 ? hist.past.length : ''}</TBtn>
+          <TBtn onClick={() => dp({ t: 'REDO' })} title="Redo (Ctrl+Y)">&#8618; {hist.future.length > 0 ? hist.future.length : ''}</TBtn>
+          <TBtn onClick={clearCanvas} title="Clear all stitches from the canvas" danger>Clear</TBtn>
+
+          <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
+          <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+            {PALETTE_ORDER.map(k => (
+                <div key={k} onClick={() => setPaletteKey(k)} title={PALETTES[k].name}
+                     style={{ width: 16, height: 16, borderRadius: '50%', background: PALETTES[k].ac, cursor: 'pointer', border: paletteKey === k ? `2px solid ${p.tbt}` : '2px solid transparent', flexShrink: 0 }} />
+            ))}
+          </div>
+
+          {!isMobile && <div style={{ flex: 1 }} />}
+
+          <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
+            <TBtn active={page === 'design'} onClick={() => setPage('design')}>Design</TBtn>
+            <TBtn active={showInstr} onClick={() => setShowInstr(v => !v)} title="Toggle the pattern instructions panel">Instructions</TBtn>
+            <TBtn active={page === 'library'} onClick={() => setPage('library')}>Library</TBtn>
+            <TBtn active={page === 'help'} onClick={() => setPage('help')}>Help</TBtn>
+          </div>
+
+          <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,.18)', flexShrink: 0 }} />
+          <TBtn onClick={zoomOut} title="Zoom out">&#8722;</TBtn>
+          <div style={{ fontSize: 12, minWidth: 40, textAlign: 'center', flexShrink: 0 }}>{Math.round(zoom * 100)}%</div>
+          <TBtn onClick={zoomIn} title="Zoom in">&#43;</TBtn>
+        </div>
+
+        {page === 'design' && (
+            <React.Fragment>
+              <div style={{ flex: 1, display: 'flex', flexDirection: isMobile ? 'column' : 'row', minHeight: 0 }}>
+                {!isMobile && (
+                    <SidebarStitchLibrary
+                        p={p} uk={uk}
+                        tool={tool} drawType={drawType} selectMobileDrawStitch={selectMobileDrawStitch}
+                        library={library} loadFromLibrary={loadFromLibrary} deleteFromLibrary={deleteFromLibrary}
+                        askConfirm={askConfirm}
+                    />
+                )}
+
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+                  <div
+                      ref={wrapRef}
+                      onPointerDownCapture={onCanvasPointerDownCapture}
+                      onPointerDown={onCanvasPointerDown}
+                      tabIndex={0} aria-label="Pattern canvas"
+                      style={{ flex: 1, overflow: 'auto', outline: 'none', position: 'relative', background: p.bg, cursor: tool === 'pan' ? 'grab' : tool === 'text' ? 'text' : tool === 'erase' ? 'not-allowed' : (tool === 'draw' || tool === 'circle' || tool === 'line') ? 'crosshair' : 'default' }}
+                  >
+                    {loading && (
+                        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: p.sub, fontSize: 13, zIndex: 40, background: p.bg }}>Loading&hellip;</div>
+                    )}
+                    <div style={{ width: (canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W) * zoom, height: (canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H) * zoom, position: 'relative' }}>
+                      <div style={{
+                        width: canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W, height: canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H,
+                        transform: `scale(${zoom})`, transformOrigin: '0 0', position: 'absolute', top: 0, left: 0, background: p.cv, boxShadow: '0 0 0 1px ' + p.bd,
+                        // touch-action was 'auto' in select mode specifically —
+                        // meaning the browser was free to interpret a drag here as
+                        // its own native pan/scroll gesture instead of handing a
+                        // clean pointermove stream to onCanvasMouseDownSelect. For
+                        // a mouse this mostly went unnoticed, but a stylus's
+                        // gesture-recognition heuristics are quick to claim a
+                        // single-pointer drag for native scrolling under
+                        // touch-action:auto, which silently swallowed rubber-band
+                        // select — pointerdown still fired, but no box ever got
+                        // drawn because the browser, not this app, was handling
+                        // the gesture. Every other tool in this file already uses
+                        // 'none' for exactly this reason; select needs it just as
+                        // much, since it's doing its own custom drag too. Panning
+                        // the canvas is already handled by this element's own
+                        // overflow:auto ancestor plus the explicit onWheel zoom
+                        // handler, neither of which depends on touch-action, so
+                        // nothing relies on 'auto' here.
+                        touchAction: 'none',
+                      }}>
+                        {grid && (
+                            <svg width={canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W} height={canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H} style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }}>
+                              <defs>
+                                <pattern id="gridPattern" width="50" height="50" patternUnits="userSpaceOnUse">
+                                  <path d="M 50 0 L 0 0 0 50" fill="none" stroke={p.bd} strokeWidth="1" opacity="0.5" />
+                                </pattern>
+                              </defs>
+                              <rect width={canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W} height={canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H} fill="url(#gridPattern)" />
+                            </svg>
+                        )}
+
+                        {watermark.text && (
+                            <div style={{
+                              position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%) rotate(-30deg)',
+                              fontSize: 46, color: '#000', opacity: (watermark.opacity || 15) / 100, whiteSpace: 'nowrap', pointerEvents: 'none', fontWeight: 700,
+                            }}>{watermark.text}</div>
+                        )}
+
+                        {items.map(it => {
+                          const isSel = selIds.includes(it.id);
+                          if (it.type === 'text') {
+                            return (
+                                <div key={it.id} onPointerDown={e => onItemMouseDown(e, it)} onDoubleClick={e => { e.stopPropagation(); startEditText(it); }}
+                                     style={{
+                                       position: 'absolute', left: it.x, top: it.y, transform: `translate(-50%,-50%) rotate(${it.rotation || 0}deg)`,
+                                       fontSize: it.fontSize || 16, fontFamily: TEXT_FONT_STACK, color: it.color || p.st, cursor: 'move', userSelect: 'none', touchAction: 'none',
+                                       outline: isSel ? `2px solid ${p.ac}` : 'none', outlineOffset: 3, padding: 2, whiteSpace: 'nowrap',
+                                     }}>{it.content}</div>
+                            );
+                          }
+                          if (it.type === 'customSvg') {
+                            const svgW = it.svgW || 38, svgH = it.svgH || 38;
+                            const cEffW = svgW * (it.scaleX || 1), cEffH = svgH * (it.scaleY || 1);
+                            const cRot = it.rotation || 0;
+                            return (
+                                <div key={it.id} onPointerDown={e => onItemMouseDown(e, it)}
+                                     style={{ position: 'absolute', left: it.x - cEffW / 2, top: it.y - cEffH / 2, width: cEffW, height: cEffH, cursor: tool === 'pan' ? 'grab' : tool === 'erase' ? 'not-allowed' : 'move', outline: isSel ? `2px solid ${p.ac}` : 'none', outlineOffset: 2, borderRadius: 6, transform: cRot ? `rotate(${cRot}deg)` : undefined, touchAction: 'none' }}>
+                                  <img src={it.svgDataUri} alt="" draggable={false}
+                                       style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none', userSelect: 'none' }} />
+                                  {startStId === it.id && (
+                                      <div style={{ position: 'absolute', top: -5, left: -5, right: -5, bottom: -5, borderRadius: '50%', border: '2px solid #d64545', pointerEvents: 'none' }} />
+                                  )}
+                                </div>
+                            );
+                          }
+                          const isStart = startStId === it.id;
+                          const dims = canvasDimsFor(it.type);
+                          const rot = it.rotation || 0;
+                          // The outer box (and thus the selection outline and the
+                          // click/drag hit-area) is sized to the stitch's ACTUAL
+                          // rendered footprint — its base dimensions multiplied by
+                          // scaleX/scaleY — not just the base dimensions. Without
+                          // this, stretching a stitch via the Width/Height sliders
+                          // made its visual size grow or shrink while the
+                          // selection outline stayed pinned to the original,
+                          // unscaled size, so the outline no longer matched what
+                          // was actually drawn.
+                          const effW = dims.w * (it.scaleX || 1);
+                          const effH = dims.h * (it.scaleY || 1);
+                          return (
+                              <div key={it.id} onPointerDown={e => onItemMouseDown(e, it)}
+                                   style={{ position: 'absolute', left: it.x - effW / 2, top: it.y - effH / 2, width: effW, height: effH, cursor: tool === 'pan' ? 'grab' : tool === 'erase' ? 'not-allowed' : 'move', outline: isSel ? `2px solid ${p.ac}` : 'none', outlineOffset: 2, borderRadius: 6, transform: rot ? `rotate(${rot}deg)` : undefined, touchAction: 'none' }}>
+                                <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}>
+                                  <StitchSymbol type={it.type} color={it.color || p.st} canvas scaleX={it.scaleX} scaleY={it.scaleY} curve={it.curve} />
+                                </div>
+                                {isStart && (
+                                    <>
+                                      <div style={{ position: 'absolute', top: -5, left: -5, right: -5, bottom: -5, borderRadius: '50%', border: '2px solid #d64545', pointerEvents: 'none' }} />
+                                      <div style={{ position: 'absolute', top: -18, left: '50%', transform: `translateX(-50%) rotate(${-rot}deg)`, transformOrigin: 'center bottom', fontSize: 8, fontWeight: 800, color: '#d64545', letterSpacing: 0.5, whiteSpace: 'nowrap' }}>START</div>
+                                    </>
+                                )}
+                              </div>
+                          );
+                        })}
+
+                        {drawGhost && (() => {
+                          const dims = canvasDimsFor(drawType);
+                          return (
+                              <div style={{ position: 'absolute', left: drawGhost.x - dims.w / 2, top: drawGhost.y - dims.h / 2, width: dims.w, height: dims.h, opacity: 0.55, pointerEvents: 'none' }}>
+                                <StitchSymbol type={drawType} color={p.st} canvas rotation={drawGhost.rotation} />
+                              </div>
+                          );
+                        })()}
+
+                        {circleDraft && (
+                            <>
+                              <div style={{
+                                position: 'absolute', left: circleDraft.cx - circleDraft.r, top: circleDraft.cy - circleDraft.r,
+                                width: circleDraft.r * 2, height: circleDraft.r * 2, borderRadius: '50%',
+                                border: `1.5px dashed ${p.ac}`, pointerEvents: 'none',
+                              }} />
+                              {/* Preview items are positions only (no ids) and the whole list is rebuilt on every pointer move, so the index IS their identity. */}
+                              {circleDraft.items.map((it, i) => {
+                                const dims = canvasDimsFor(drawType);
+                                return (
+                                    <div key={i} style={{ position: 'absolute', left: it.x - dims.w / 2, top: it.y - dims.h / 2, width: dims.w, height: dims.h, opacity: 0.55, pointerEvents: 'none' }}>
+                                      <StitchSymbol type={drawType} color={p.st} canvas rotation={it.rotation} />
+                                    </div>
+                                );
+                              })}
+                              <div style={{
+                                position: 'absolute', left: circleDraft.cx - 30, top: circleDraft.cy + circleDraft.r + 6,
+                                fontSize: 11, color: p.ac, fontWeight: 600, background: p.cv, padding: '2px 6px', borderRadius: 4, pointerEvents: 'none', whiteSpace: 'nowrap',
+                              }}>{circleDraft.items.length} stitches</div>
+                            </>
+                        )}
+
+                        {lineDraft && (
+                            <>
+                              <svg width={CANVAS_W} height={CANVAS_H} style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }}>
+                                <line x1={lineDraft.x1} y1={lineDraft.y1} x2={lineDraft.x2} y2={lineDraft.y2} stroke={p.ac} strokeWidth="1.5" strokeDasharray="5 4" />
+                              </svg>
+                              {lineDraft.items.map((it, i) => {
+                                const dims = canvasDimsFor(drawType);
+                                return (
+                                    <div key={i} style={{ position: 'absolute', left: it.x - dims.w / 2, top: it.y - dims.h / 2, width: dims.w, height: dims.h, opacity: 0.55, pointerEvents: 'none' }}>
+                                      <StitchSymbol type={drawType} color={p.st} canvas rotation={it.rotation} />
+                                    </div>
+                                );
+                              })}
+                              <div style={{
+                                position: 'absolute', left: lineDraft.x2 + 10, top: lineDraft.y2 - 10,
+                                fontSize: 11, color: p.ac, fontWeight: 600, background: p.cv, padding: '2px 6px', borderRadius: 4, pointerEvents: 'none', whiteSpace: 'nowrap',
+                              }}>{lineDraft.items.length} stitches</div>
+                            </>
+                        )}
+
+                        {rubber && (
+                            <div style={{
+                              position: 'absolute',
+                              left: Math.min(rubber.x0, rubber.x1), top: Math.min(rubber.y0, rubber.y1),
+                              width: Math.abs(rubber.x1 - rubber.x0), height: Math.abs(rubber.y1 - rubber.y0),
+                              background: p.ac + '22', border: `1px solid ${p.ac}`, pointerEvents: 'none',
+                            }} />
+                        )}
+
+                        {textEntry && (
+                            <input autoFocus value={textEntry.value} placeholder="Type text, Enter to save"
+                                   onFocus={e => e.target.select()}
+                                   onChange={e => setTextEntry(t => ({ ...t, value: e.target.value }))}
+                                   onKeyDown={e => { if (e.key === 'Enter') commitTextEntry(); if (e.key === 'Escape') setTextEntry(null); }}
+                                   onBlur={commitTextEntry}
+                                   style={{ position: 'absolute', left: textEntry.x, top: textEntry.y, transform: 'translate(-50%,-50%)', fontSize: (textEntry.editId && (items.find(i => i.id === textEntry.editId) || {}).fontSize) || 16, fontFamily: TEXT_FONT_STACK, border: `1px solid ${p.ac}`, borderRadius: 4, padding: '2px 6px', outline: 'none', zIndex: 30 }} />
                         )}
                       </div>
-                    );
-                  })}
 
-                  {drawGhost && (() => {
-                    const dims = canvasDimsFor(drawType);
-                    return (
-                      <div style={{ position: 'absolute', left: drawGhost.x - dims.w / 2, top: drawGhost.y - dims.h / 2, width: dims.w, height: dims.h, opacity: 0.55, pointerEvents: 'none' }}>
-                        <StitchSymbol type={drawType} color={p.st} canvas rotation={drawGhost.rotation} />
-                      </div>
-                    );
-                  })()}
-
-                  {circleDraft && (
-                    <>
-                      <div style={{
-                        position: 'absolute', left: circleDraft.cx - circleDraft.r, top: circleDraft.cy - circleDraft.r,
-                        width: circleDraft.r * 2, height: circleDraft.r * 2, borderRadius: '50%',
-                        border: `1.5px dashed ${p.ac}`, pointerEvents: 'none',
-                      }} />
-                      {/* Preview items are positions only (no ids) and the whole list is rebuilt on every pointer move, so the index IS their identity. */}
-                      {circleDraft.items.map((it, i) => {
-                        const dims = canvasDimsFor(drawType);
-                        return (
-                          <div key={i} style={{ position: 'absolute', left: it.x - dims.w / 2, top: it.y - dims.h / 2, width: dims.w, height: dims.h, opacity: 0.55, pointerEvents: 'none' }}>
-                            <StitchSymbol type={drawType} color={p.st} canvas rotation={it.rotation} />
-                          </div>
-                        );
-                      })}
-                      <div style={{
-                        position: 'absolute', left: circleDraft.cx - 30, top: circleDraft.cy + circleDraft.r + 6,
-                        fontSize: 11, color: p.ac, fontWeight: 600, background: p.cv, padding: '2px 6px', borderRadius: 4, pointerEvents: 'none', whiteSpace: 'nowrap',
-                      }}>{circleDraft.items.length} stitches</div>
-                    </>
-                  )}
-
-                  {lineDraft && (
-                    <>
-                      <svg width={CANVAS_W} height={CANVAS_H} style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }}>
-                        <line x1={lineDraft.x1} y1={lineDraft.y1} x2={lineDraft.x2} y2={lineDraft.y2} stroke={p.ac} strokeWidth="1.5" strokeDasharray="5 4" />
-                      </svg>
-                      {lineDraft.items.map((it, i) => {
-                        const dims = canvasDimsFor(drawType);
-                        return (
-                          <div key={i} style={{ position: 'absolute', left: it.x - dims.w / 2, top: it.y - dims.h / 2, width: dims.w, height: dims.h, opacity: 0.55, pointerEvents: 'none' }}>
-                            <StitchSymbol type={drawType} color={p.st} canvas rotation={it.rotation} />
-                          </div>
-                        );
-                      })}
-                      <div style={{
-                        position: 'absolute', left: lineDraft.x2 + 10, top: lineDraft.y2 - 10,
-                        fontSize: 11, color: p.ac, fontWeight: 600, background: p.cv, padding: '2px 6px', borderRadius: 4, pointerEvents: 'none', whiteSpace: 'nowrap',
-                      }}>{lineDraft.items.length} stitches</div>
-                    </>
-                  )}
-
-                  {rubber && (
-                    <div style={{
-                      position: 'absolute',
-                      left: Math.min(rubber.x0, rubber.x1), top: Math.min(rubber.y0, rubber.y1),
-                      width: Math.abs(rubber.x1 - rubber.x0), height: Math.abs(rubber.y1 - rubber.y0),
-                      background: p.ac + '22', border: `1px solid ${p.ac}`, pointerEvents: 'none',
-                    }} />
-                  )}
-
-                  {textEntry && (
-                    <input autoFocus value={textEntry.value} placeholder="Type text, Enter to save"
-                      onFocus={e => e.target.select()}
-                      onChange={e => setTextEntry(t => ({ ...t, value: e.target.value }))}
-                      onKeyDown={e => { if (e.key === 'Enter') commitTextEntry(); if (e.key === 'Escape') setTextEntry(null); }}
-                      onBlur={commitTextEntry}
-                      style={{ position: 'absolute', left: textEntry.x, top: textEntry.y, transform: 'translate(-50%,-50%)', fontSize: (textEntry.editId && (items.find(i => i.id === textEntry.editId) || {}).fontSize) || 16, fontFamily: TEXT_FONT_STACK, border: `1px solid ${p.ac}`, borderRadius: 4, padding: '2px 6px', outline: 'none', zIndex: 30 }} />
-                  )}
-                </div>
-
-                {/* Resize handle: sits at the canvas's bottom-right corner in
+                      {/* Resize handle: sits at the canvas's bottom-right corner in
                     SCREEN space (outside the scale(zoom) transform above, so
                     it stays a consistent drag-target size regardless of
                     zoom level) — the standard "grab a corner" resize
@@ -2004,78 +2026,78 @@ export function App() {
                     native CSS resize handle). Dragging updates
                     canvasResizeDraft live; the size only actually commits
                     (and persists) on mouseup, via commitCanvasSize. */}
-                <div
-                  onPointerDown={startCanvasResize}
-                  title="Drag to resize the canvas"
-                  style={{
-                    position: 'absolute',
-                    left: (canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W) * zoom - 14,
-                    top: (canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H) * zoom - 14,
-                    width: 18, height: 18, cursor: 'nwse-resize', zIndex: 35,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none',
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 14 14" style={{ opacity: 0.6 }}>
-                    <path d="M13 1 L1 13 M13 6 L6 13 M13 11 L11 13" stroke={p.sub} strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
+                      <div
+                          onPointerDown={startCanvasResize}
+                          title="Drag to resize the canvas"
+                          style={{
+                            position: 'absolute',
+                            left: (canvasResizeDraft ? canvasResizeDraft.w : CANVAS_W) * zoom - 14,
+                            top: (canvasResizeDraft ? canvasResizeDraft.h : CANVAS_H) * zoom - 14,
+                            width: 18, height: 18, cursor: 'nwse-resize', zIndex: 35,
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none',
+                          }}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 14 14" style={{ opacity: 0.6 }}>
+                          <path d="M13 1 L1 13 M13 6 L6 13 M13 11 L11 13" stroke={p.sub} strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                      </div>
+
+                      {canvasResizeDraft && (
+                          <div style={{
+                            position: 'absolute',
+                            left: (canvasResizeDraft.w * zoom) / 2, top: (canvasResizeDraft.h * zoom) + 8,
+                            transform: 'translateX(-50%)', fontSize: 11.5, fontWeight: 600, color: p.ac,
+                            background: p.cv, border: `1px solid ${p.bd}`, borderRadius: 5, padding: '3px 8px',
+                            whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 35,
+                          }}>{Math.round(canvasResizeDraft.w)} &times; {Math.round(canvasResizeDraft.h)}</div>
+                      )}
+                    </div>
+                  </div>
+
+                  {Object.keys(stats).length > 0 && (
+                      <div style={{ height: 30, minHeight: 30, background: p.pn, borderTop: `1px solid ${p.bd}`, display: 'flex', alignItems: 'center', gap: 14, padding: '0 12px', fontSize: 11.5, color: p.sub, overflowX: 'auto' }}>
+                        {Object.entries(stats).map(([label, count]) => (
+                            <span key={label}><b style={{ color: p.tx }}>{count}</b> {label}</span>
+                        ))}
+                      </div>
+                  )}
+
+                  {isMobile && (
+                      <MobileStitchBar
+                          p={p} uk={uk} tool={tool} drawType={drawType}
+                          selectMobileDrawStitch={selectMobileDrawStitch}
+                      />
+                  )}
                 </div>
 
-                {canvasResizeDraft && (
-                  <div style={{
-                    position: 'absolute',
-                    left: (canvasResizeDraft.w * zoom) / 2, top: (canvasResizeDraft.h * zoom) + 8,
-                    transform: 'translateX(-50%)', fontSize: 11.5, fontWeight: 600, color: p.ac,
-                    background: p.cv, border: `1px solid ${p.bd}`, borderRadius: 5, padding: '3px 8px',
-                    whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 35,
-                  }}>{Math.round(canvasResizeDraft.w)} &times; {Math.round(canvasResizeDraft.h)}</div>
+                {selCount > 0 && !isMobile && (
+                    <PropertiesPanel
+                        p={p} uk={uk} selItems={selItems} selCount={selCount} singleSel={singleSel} nonTextSelCount={nonTextSelCount}
+                        startStId={startStId} toggleStart={toggleStart} setColorSel={setColorSel} commonGap={commonGap}
+                        applySpacing={applySpacing} applyScale={applyScale} applyCurve={applyCurve} setFontSizeSel={setFontSizeSel}
+                        rotateSelBy={rotateSelBy} setRotationAbs={setRotationAbs} moveAlongRing={moveAlongRing} moveAlongLine={moveAlongLine} rotateLineAround={rotateLineAround} setNameSel={setNameSel}
+                        copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel}
+                    />
                 )}
+
               </div>
-            </div>
 
-            {Object.keys(stats).length > 0 && (
-              <div style={{ height: 30, minHeight: 30, background: p.pn, borderTop: `1px solid ${p.bd}`, display: 'flex', alignItems: 'center', gap: 14, padding: '0 12px', fontSize: 11.5, color: p.sub, overflowX: 'auto' }}>
-                {Object.entries(stats).map(([label, count]) => (
-                  <span key={label}><b style={{ color: p.tx }}>{count}</b> {label}</span>
-                ))}
-              </div>
-            )}
-
-            {isMobile && (
-              <MobileStitchBar
-                p={p} uk={uk} tool={tool} drawType={drawType}
-                selectMobileDrawStitch={selectMobileDrawStitch}
-              />
-            )}
-          </div>
-
-          {selCount > 0 && !isMobile && (
-            <PropertiesPanel
-              p={p} uk={uk} selItems={selItems} selCount={selCount} singleSel={singleSel} nonTextSelCount={nonTextSelCount}
-              startStId={startStId} toggleStart={toggleStart} setColorSel={setColorSel} commonGap={commonGap}
-              applySpacing={applySpacing} applyScale={applyScale} applyCurve={applyCurve} setFontSizeSel={setFontSizeSel}
-              rotateSelBy={rotateSelBy} setRotationAbs={setRotationAbs} moveAlongRing={moveAlongRing} moveAlongLine={moveAlongLine} rotateLineAround={rotateLineAround} setNameSel={setNameSel}
-              copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel}
-            />
-          )}
-
-        </div>
-
-        {isMobile && selCount > 0 && (
-          <MobilePropertiesPanel
-            p={p} uk={uk} selItems={selItems} selCount={selCount} singleSel={singleSel} nonTextSelCount={nonTextSelCount}
-            startStId={startStId} toggleStart={toggleStart} setColorSel={setColorSel} commonGap={commonGap}
-            applySpacing={applySpacing} applyScale={applyScale} applyCurve={applyCurve} setFontSizeSel={setFontSizeSel}
-            rotateSelBy={rotateSelBy} setRotationAbs={setRotationAbs} moveAlongRing={moveAlongRing} moveAlongLine={moveAlongLine} rotateLineAround={rotateLineAround} setNameSel={setNameSel}
-            copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel}
-            expanded={mobilePanelExpanded} setExpanded={setMobilePanelExpanded}
-          />
+              {isMobile && selCount > 0 && (
+                  <MobilePropertiesPanel
+                      p={p} uk={uk} selItems={selItems} selCount={selCount} singleSel={singleSel} nonTextSelCount={nonTextSelCount}
+                      startStId={startStId} toggleStart={toggleStart} setColorSel={setColorSel} commonGap={commonGap}
+                      applySpacing={applySpacing} applyScale={applyScale} applyCurve={applyCurve} setFontSizeSel={setFontSizeSel}
+                      rotateSelBy={rotateSelBy} setRotationAbs={setRotationAbs} moveAlongRing={moveAlongRing} moveAlongLine={moveAlongLine} rotateLineAround={rotateLineAround} setNameSel={setNameSel}
+                      copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel}
+                      expanded={mobilePanelExpanded} setExpanded={setMobilePanelExpanded}
+                  />
+              )}
+            </React.Fragment>
         )}
-        </React.Fragment>
-      )}
 
-      {/* Rendered at the app level (not inside the Design page) so the
+        {/* Rendered at the app level (not inside the Design page) so the
           Instructions button works from Library and Help too. */}
-          {showInstr && (
+        {showInstr && (
             <div ref={instrPanelRef} style={{
               position: 'fixed', left: instrPos.x, top: instrPos.y, width: instrSize.w, height: instrSize.h,
               minWidth: 240, minHeight: 180, background: p.pn, border: `1px solid ${p.bd}`, borderRadius: 10,
@@ -2087,304 +2109,309 @@ export function App() {
               </div>
 
               {editingInstructions ? (
-                <>
+                  <>
                   <textarea value={instrDraft} onChange={e => setInstrDraft(e.target.value)}
-                    style={{ flex: 1, resize: 'none', border: 'none', outline: 'none', padding: '10px 12px', fontSize: 12.5, lineHeight: 1.7, fontFamily: 'inherit', background: p.cv, color: p.tx }} />
-                  <div style={{ display: 'flex', gap: 6, padding: '8px 10px', borderTop: `1px solid ${p.bd}` }}>
-                    <button onClick={() => { setCustomInstructionsText(instrDraft); setEditingInstructions(false); }}
-                      style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer' }}>Save</button>
-                    <button onClick={() => setEditingInstructions(false)}
-                      style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>Cancel</button>
-                  </div>
-                </>
+                            style={{ flex: 1, resize: 'none', border: 'none', outline: 'none', padding: '10px 12px', fontSize: 12.5, lineHeight: 1.7, fontFamily: 'inherit', background: p.cv, color: p.tx }} />
+                    <div style={{ display: 'flex', gap: 6, padding: '8px 10px', borderTop: `1px solid ${p.bd}` }}>
+                      <button onClick={() => { setCustomInstructionsText(instrDraft); setEditingInstructions(false); }}
+                              style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer' }}>Save</button>
+                      <button onClick={() => setEditingInstructions(false)}
+                              style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>Cancel</button>
+                    </div>
+                  </>
               ) : (
-                <>
-                  {customInstructionsText !== null ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', borderBottom: `1px solid ${p.bd}`, fontSize: 11, color: p.sub }}>
-                      <span style={{ flex: 1 }} />
-                      <button onClick={() => setCustomInstructionsText(null)}
-                        style={{ fontSize: 10.5, padding: '4px 8px', borderRadius: 5, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>Use Auto-Generated</button>
+                  <>
+                    {customInstructionsText !== null ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', borderBottom: `1px solid ${p.bd}`, fontSize: 11, color: p.sub }}>
+                          <span style={{ flex: 1 }} />
+                          <button onClick={() => setCustomInstructionsText(null)}
+                                  style={{ fontSize: 10.5, padding: '4px 8px', borderRadius: 5, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>Use Auto-Generated</button>
+                        </div>
+                    ) : (
+                        <div style={{ display: 'flex', gap: 4, padding: '8px 10px', borderBottom: `1px solid ${p.bd}`, flexWrap: 'wrap' }}>
+                          {[
+                            ['auto', '\u2728 Auto', 'Chooses the reading direction for you'],
+                            ['alt', '\u2195 Flat', 'Worked flat: direction alternates every row (work a row, turn, and work the next one the other way)'],
+                            ['rounds', '\u25CE Circular', 'Worked in the round: every round is read in the same direction'],
+                          ].map(([id, label, tip]) => (
+                              <button key={id} title={tip} aria-label={tip} onClick={() => setDirection(id)} style={{
+                                fontSize: 11, padding: '4px 7px', borderRadius: 5, cursor: 'pointer',
+                                background: direction === id ? p.ac : p.btn, color: direction === id ? p.act : p.btnt, border: 'none',
+                              }}>{label}</button>
+                          ))}
+                        </div>
+                    )}
+                    <div style={{ flex: 1, overflow: 'auto', padding: '10px 12px', fontSize: 12.5, lineHeight: 1.7 }}>
+                      {instructionLines.length === 0
+                          ? <div style={{ color: p.sub }}>Place stitches on the canvas to see instructions here.</div>
+                          : customInstructionsText === null
+                              ? (
+                                  <>
+                                    {autoInstructionEntries.some(e => e.dir) && (
+                                        <div style={{ fontSize: 10.5, color: p.sub, fontStyle: 'italic', lineHeight: 1.4, marginBottom: 8, paddingBottom: 6, borderBottom: `1px dashed ${p.bd}`, userSelect: 'none' }}>
+                                          The dotted tags show which way each row or round is worked. They are a guide only and are not part of the instructions.
+                                        </div>
+                                    )}
+                                    {autoInstructionEntries.map((e, i) => {
+                                      const hint = directionHint(e);
+                                      return (
+                                          <div key={i} style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
+                                            <span>{e.text}</span>
+                                            {hint && (
+                                                <span title="Reading direction — a guide only, not part of the instructions"
+                                                      style={{ fontSize: 10, lineHeight: 1.4, padding: '1px 7px', borderRadius: 10, border: `1px dashed ${p.bd}`, color: p.sub, background: p.hi, userSelect: 'none', whiteSpace: 'nowrap' }}>{hint}</span>
+                                            )}
+                                          </div>
+                                      );
+                                    })}
+                                  </>
+                              )
+                              : instructionLines.map((line, i) => <div key={i}>{line}</div>)}
                     </div>
-                  ) : (
-                    <div style={{ display: 'flex', gap: 4, padding: '8px 10px', borderBottom: `1px solid ${p.bd}`, flexWrap: 'wrap' }}>
-                      {[
-                        ['auto', '\u2728 Auto', 'Chooses the reading direction for you'],
-                        ['alt', '\u2195 Flat', 'Worked flat: direction alternates every row (work a row, turn, and work the next one the other way)'],
-                        ['rounds', '\u25CE Circular', 'Worked in the round: every round is read in the same direction'],
-                      ].map(([id, label, tip]) => (
-                        <button key={id} title={tip} aria-label={tip} onClick={() => setDirection(id)} style={{
-                          fontSize: 11, padding: '4px 7px', borderRadius: 5, cursor: 'pointer',
-                          background: direction === id ? p.ac : p.btn, color: direction === id ? p.act : p.btnt, border: 'none',
-                        }}>{label}</button>
-                      ))}
+                    <div style={{ display: 'flex', gap: 6, padding: '8px 10px', borderTop: `1px solid ${p.bd}` }}>
+                      <button onClick={() => { robustCopyText(instructionLines.join('\n')).then(ok => { setCopied(ok ? 'ok' : 'fail'); setTimeout(() => setCopied(null), 1600); }); }}
+                              style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: copied === 'ok' ? p.ac : p.btn, color: copied === 'ok' ? p.act : p.btnt, border: 'none', cursor: 'pointer', minWidth: 76 }}>
+                        {copied === 'ok' ? '\u2713 Copied' : copied === 'fail' ? 'Select & copy manually' : 'Copy'}
+                      </button>
+                      <button onClick={() => { setInstrDraft(instructionLines.join('\n')); setEditingInstructions(true); }}
+                              style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>&#9998; Edit</button>
+                      <div style={{ flex: 1 }} />
+                      <button onClick={() => { setCustomInstructionsText(null); setDirection('auto'); }}
+                              style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>&#8634; Reset</button>
                     </div>
-                  )}
-                  <div style={{ flex: 1, overflow: 'auto', padding: '10px 12px', fontSize: 12.5, lineHeight: 1.7 }}>
-                    {instructionLines.length === 0
-                      ? <div style={{ color: p.sub }}>Place stitches on the canvas to see instructions here.</div>
-                      : customInstructionsText === null
-                        ? (
-                          <>
-                            {autoInstructionEntries.some(e => e.dir) && (
-                              <div style={{ fontSize: 10.5, color: p.sub, fontStyle: 'italic', lineHeight: 1.4, marginBottom: 8, paddingBottom: 6, borderBottom: `1px dashed ${p.bd}`, userSelect: 'none' }}>
-                                The dotted tags show which way each row or round is worked. They are a guide only and are not part of the instructions.
-                              </div>
-                            )}
-                            {autoInstructionEntries.map((e, i) => {
-                              const hint = directionHint(e);
-                              return (
-                                <div key={i} style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
-                                  <span>{e.text}</span>
-                                  {hint && (
-                                    <span title="Reading direction — a guide only, not part of the instructions"
-                                      style={{ fontSize: 10, lineHeight: 1.4, padding: '1px 7px', borderRadius: 10, border: `1px dashed ${p.bd}`, color: p.sub, background: p.hi, userSelect: 'none', whiteSpace: 'nowrap' }}>{hint}</span>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </>
-                        )
-                        : instructionLines.map((line, i) => <div key={i}>{line}</div>)}
-                  </div>
-                  <div style={{ display: 'flex', gap: 6, padding: '8px 10px', borderTop: `1px solid ${p.bd}` }}>
-                    <button onClick={() => { robustCopyText(instructionLines.join('\n')).then(ok => { setCopied(ok ? 'ok' : 'fail'); setTimeout(() => setCopied(null), 1600); }); }}
-                      style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: copied === 'ok' ? p.ac : p.btn, color: copied === 'ok' ? p.act : p.btnt, border: 'none', cursor: 'pointer', minWidth: 76 }}>
-                      {copied === 'ok' ? '\u2713 Copied' : copied === 'fail' ? 'Select & copy manually' : 'Copy'}
-                    </button>
-                    <button onClick={() => { setInstrDraft(instructionLines.join('\n')); setEditingInstructions(true); }}
-                      style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>&#9998; Edit</button>
-                    <div style={{ flex: 1 }} />
-                    <button onClick={() => { setCustomInstructionsText(null); setDirection('auto'); }}
-                      style={{ fontSize: 11.5, padding: '5px 10px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer' }}>&#8634; Reset</button>
-                  </div>
-                </>
+                  </>
               )}
             </div>
-          )}
+        )}
 
-      {page === 'library' && (
-        <LibraryPage p={p} library={library} loadFromLibrary={loadFromLibrary} deleteFromLibrary={deleteFromLibrary} renameLibraryEntry={renameLibraryEntry} askConfirm={askConfirm} />
-      )}
+        {page === 'library' && (
+            <LibraryPage p={p} library={library} loadFromLibrary={loadFromLibrary} deleteFromLibrary={deleteFromLibrary} renameLibraryEntry={renameLibraryEntry} askConfirm={askConfirm} />
+        )}
 
-      {page === 'help' && <HelpPage p={p} uk={uk} isMobile={isMobile} />}
+        {page === 'help' && <HelpPage p={p} uk={uk} isMobile={isMobile} />}
 
-      {showSaveDialog && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 300, border: `1px solid ${p.bd}` }}>
-            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>Save to Library</div>
-            <input autoFocus value={saveName} onChange={e => setSaveName(e.target.value)}
-              style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 12, fontSize: 13, boxSizing: 'border-box' }} />
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowSaveDialog(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
-              <button onClick={confirmSave} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Save</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {notice && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 110 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 320, border: `1px solid ${p.bd}` }}>
-            <div style={{ fontSize: 13, color: p.tx, marginBottom: 16, lineHeight: 1.5 }}>{notice}</div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button onClick={() => setNotice(null)} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>OK</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {confirmState && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 110 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 320, border: `1px solid ${p.bd}` }}>
-            <div style={{ fontSize: 13, color: p.tx, marginBottom: 16, lineHeight: 1.5 }}>{confirmState.message}</div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button onClick={() => setConfirmState(null)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
-              <button onClick={() => { const fn = confirmState.onYes; setConfirmState(null); fn && fn(); }} style={{ padding: '7px 14px', borderRadius: 6, background: '#c1443f', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12.5 }}>{confirmState.yesLabel || 'Confirm'}</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {exportReady && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 120 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 320, border: `1px solid ${p.bd}` }}>
-            <div style={{ fontWeight: 700, marginBottom: 12, fontSize: 14 }}>Save your {exportReady.kind}</div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>File name</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
-              <input autoFocus aria-label="File name" value={exportReady.filename}
-                onChange={e => setExportReady(cur => cur ? { ...cur, filename: stripTypedExtension(e.target.value, cur.kind) } : cur)}
-                style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, fontSize: 13 }} />
-              {/* Fixed: shown, never editable. */}
-              <span data-testid="file-extension" style={{ fontSize: 13, fontWeight: 600, color: p.sub, whiteSpace: 'nowrap', userSelect: 'none' }}>{FILE_EXT_BY_KIND[exportReady.kind] || ''}</span>
-            </div>
-            {exportReady.kind === 'PDF' && (
-              <a href={exportReady.dataUrl} target="_blank" rel="noopener noreferrer"
-                style={{
-                  display: 'block', textAlign: 'center', padding: '10px 14px', borderRadius: 6, background: p.btn, color: p.btnt,
-                  textDecoration: 'none', fontSize: 13, fontWeight: 600, marginBottom: 10,
-                }}>&#128065; Preview PDF</a>
-            )}
-            <a href={exportReady.dataUrl} download={ensureFileExtension(exportReady.filename, exportReady.kind)} target="_blank" rel="noopener noreferrer"
-              onClick={() => setTimeout(() => setExportReady(null), 300)}
-              style={{
-                display: 'block', textAlign: 'center', padding: '10px 14px', borderRadius: 6, background: p.ac, color: p.act,
-                textDecoration: 'none', fontSize: 13, fontWeight: 600, marginBottom: 10,
-              }}>&#11015; Download {ensureFileExtension(exportReady.filename, exportReady.kind)}</a>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button onClick={() => setExportReady(null)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showSaveAs && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 300, maxWidth: '92vw', border: `1px solid ${p.bd}` }}>
-            <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 14 }}>Save As</div>
-            <div style={{ fontSize: 11.5, color: p.sub, marginBottom: 12 }}>Choose a file type.</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {[
-                ['Pattern file (.crochet)', exportJson],
-                ['SVG image', downloadSvg],
-                ['PNG image', exportPng],
-                ['JPG image', exportJpg],
-                ['PDF document', openPdfDialog],
-              ].map(([label, fn]) => (
-                <button key={label} onClick={() => { setShowSaveAs(false); fn(); }}
-                  style={{ padding: '9px 12px', borderRadius: 6, border: `1px solid ${p.bd}`, background: p.cv, color: p.tx, cursor: 'pointer', fontSize: 13, textAlign: 'left' }}>{label}</button>
-              ))}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
-              <button onClick={() => setShowSaveAs(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showAbout && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 340, maxWidth: '92vw', border: `1px solid ${p.bd}` }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><img src={LOGO_DATA_URI} alt="Splendid Expressions logo" draggable={false} style={{ height: 96, width: 96 * LOGO_ASPECT, display: 'block' }} /></div>
-            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 15 }}>{ABOUT_TITLE}</div>
-            {ABOUT_PARAGRAPHS.map((t, i) => (
-              <div key={i} style={{ fontSize: 12.5, color: p.tx, lineHeight: 1.6, marginBottom: 8 }}>{t}</div>
-            ))}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
-              <button onClick={() => setShowAbout(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showWatermarkDialog && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 300, border: `1px solid ${p.bd}` }}>
-            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>Watermark</div>
-            <input placeholder="Watermark text" value={watermark.text} onChange={e => setWatermark(w => ({ ...w, text: e.target.value }))}
-              style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 12, fontSize: 13, boxSizing: 'border-box' }} />
-            <div style={{ fontSize: 12, color: p.sub, marginBottom: 6 }}>Opacity: {watermark.opacity}%</div>
-            <input type="range" aria-label="Watermark opacity" min={5} max={60} value={watermark.opacity} onChange={e => setWatermark(w => ({ ...w, opacity: Number(e.target.value) }))} style={{ width: '100%', marginBottom: 14 }} />
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowWatermarkDialog(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Done</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {pdfPreview && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 105 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 14, width: 'min(900px, 96vw)', height: '92vh', border: `1px solid ${p.bd}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ fontWeight: 700, fontSize: 14, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>PDF preview &mdash; {pdfPreview.filename}</div>
-              <button onClick={clearPdfPreview} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Close</button>
-              <button onClick={async () => { await offerDownload(pdfPreview.filename, pdfPreview.blob, 'PDF', true); clearPdfPreview(); setShowPdfDialog(false); }}
-                style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Download</button>
-            </div>
-            <div style={{ flex: 1, overflowY: 'auto', background: p.bd, borderRadius: 6, padding: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              {pdfPreview.pages.map((src, i) => (
-                <div key={i} style={{ width: '100%', maxWidth: 700 }}>
-                  <img src={src} alt={`Page ${i + 1}`} style={{ width: '100%', height: 'auto', display: 'block', background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,.25)' }} />
-                  <div style={{ fontSize: 10.5, color: p.sub, textAlign: 'center', marginTop: 4 }}>Page {i + 1} of {pdfPreview.pages.length}</div>
+        {showSaveDialog && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 300, border: `1px solid ${p.bd}` }}>
+                <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>Save to Library</div>
+                <input autoFocus value={saveName} onChange={e => setSaveName(e.target.value)}
+                       style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 12, fontSize: 13, boxSizing: 'border-box' }} />
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                  <button onClick={() => setShowSaveDialog(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
+                  <button onClick={confirmSave} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Save</button>
                 </div>
-              ))}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+        )}
 
-      {showPdfDialog && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-          <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 440, maxWidth: '92vw', border: `1px solid ${p.bd}`, maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 14 }}>Export PDF</div>
-            <div style={{ fontSize: 11.5, color: p.sub, marginBottom: 12 }}>The PDF will include this title and any pattern details you add below, plus whichever sections you choose to include further down.</div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>Title</div>
-            <input autoFocus value={pdfTitle} onChange={e => setPdfTitle(e.target.value)}
-              placeholder="e.g. Granny Square Blanket"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 14, fontSize: 13 }} />
-            <RichTextEditor
-              p={p}
-              html={pdfDetailsHtml}
-              onChange={setPdfDetailsHtml}
-              placeholder="Notes, instructions, photos… (optional)"
-            />
-            <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginTop: 14, marginBottom: 6, textTransform: 'uppercase' }}>Yarn <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
-            <input value={pdfYarn} onChange={e => setPdfYarn(e.target.value)}
-              placeholder="e.g. Worsted weight cotton, 200g"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 14, fontSize: 13 }} />
-            <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>Needle Size <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
-            <input value={pdfNeedle} onChange={e => setPdfNeedle(e.target.value)}
-              placeholder="e.g. 5mm (H-8)"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 14, fontSize: 13 }} />
-            <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>Gauge <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
-            <input value={pdfGauge} onChange={e => setPdfGauge(e.target.value)}
-              placeholder="e.g. 14 sts x 16 rows = 4in"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 2, fontSize: 13 }} />
+        {notice && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 110 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 320, border: `1px solid ${p.bd}` }}>
+                <div style={{ fontSize: 13, color: p.tx, marginBottom: 16, lineHeight: 1.5 }}>{notice}</div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button onClick={() => setNotice(null)} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>OK</button>
+                </div>
+              </div>
+            </div>
+        )}
 
-            <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginTop: 16, marginBottom: 8, textTransform: 'uppercase' }}>Include in PDF</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {[
-                ['Chart', pdfIncludeChart, setPdfIncludeChart, pdfChartHeading, setPdfChartHeading],
-                ['Abbreviations', pdfIncludeAbbr, setPdfIncludeAbbr, pdfAbbrHeading, setPdfAbbrHeading],
-                ['Instructions', pdfIncludeInstructions, setPdfIncludeInstructions, pdfInstructionsHeading, setPdfInstructionsHeading],
-              ].map(([label, checked, setChecked, heading, setHeading]) => (
-                <div key={label}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: p.tx, cursor: 'pointer', userSelect: 'none' }}>
-                    <input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)}
-                      style={{ width: 16, height: 16, cursor: 'pointer', accentColor: p.ac }} />
-                    {label}
-                  </label>
-                  {/* Heading text is only editable while this section is
+        {confirmState && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 110 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 320, border: `1px solid ${p.bd}` }}>
+                <div style={{ fontSize: 13, color: p.tx, marginBottom: 16, lineHeight: 1.5 }}>{confirmState.message}</div>
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                  <button onClick={() => setConfirmState(null)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
+                  <button onClick={() => { const fn = confirmState.onYes; setConfirmState(null); fn && fn(); }} style={{ padding: '7px 14px', borderRadius: 6, background: '#c1443f', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12.5 }}>{confirmState.yesLabel || 'Confirm'}</button>
+                </div>
+              </div>
+            </div>
+        )}
+
+        {exportReady && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 120 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 320, border: `1px solid ${p.bd}` }}>
+                <div style={{ fontWeight: 700, marginBottom: 12, fontSize: 14 }}>Save your {exportReady.kind}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>File name</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
+                  <input autoFocus aria-label="File name" value={exportReady.filename}
+                         onChange={e => setExportReady(cur => cur ? { ...cur, filename: stripTypedExtension(e.target.value, cur.kind) } : cur)}
+                         style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, fontSize: 13 }} />
+                  {/* Fixed: shown, never editable. */}
+                  <span data-testid="file-extension" style={{ fontSize: 13, fontWeight: 600, color: p.sub, whiteSpace: 'nowrap', userSelect: 'none' }}>{FILE_EXT_BY_KIND[exportReady.kind] || ''}</span>
+                </div>
+                {exportReady.kind === 'PDF' && (
+                    <a href={exportReady.dataUrl} target="_blank" rel="noopener noreferrer"
+                       style={{
+                         display: 'block', textAlign: 'center', padding: '10px 14px', borderRadius: 6, background: p.btn, color: p.btnt,
+                         textDecoration: 'none', fontSize: 13, fontWeight: 600, marginBottom: 10,
+                       }}>&#128065; Preview PDF</a>
+                )}
+                <a href={exportReady.dataUrl} download={ensureFileExtension(exportReady.filename, exportReady.kind)} target="_blank" rel="noopener noreferrer"
+                   onClick={() => setTimeout(() => setExportReady(null), 300)}
+                   style={{
+                     display: 'block', textAlign: 'center', padding: '10px 14px', borderRadius: 6, background: p.ac, color: p.act,
+                     textDecoration: 'none', fontSize: 13, fontWeight: 600, marginBottom: 10,
+                   }}>&#11015; Download {ensureFileExtension(exportReady.filename, exportReady.kind)}</a>
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button onClick={() => setExportReady(null)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Close</button>
+                </div>
+              </div>
+            </div>
+        )}
+
+        {showSaveAs && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 300, maxWidth: '92vw', border: `1px solid ${p.bd}` }}>
+                <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 14 }}>Save As</div>
+                <div style={{ fontSize: 11.5, color: p.sub, marginBottom: 12 }}>Choose a file type.</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {[
+                    ['Pattern file (.crochet)', exportJson],
+                    ['SVG image', downloadSvg],
+                    ['PNG image', exportPng],
+                    ['JPG image', exportJpg],
+                    ['PDF document', openPdfDialog],
+                  ].map(([label, fn]) => (
+                      <button key={label} onClick={() => { setShowSaveAs(false); fn(); }}
+                              style={{ padding: '9px 12px', borderRadius: 6, border: `1px solid ${p.bd}`, background: p.cv, color: p.tx, cursor: 'pointer', fontSize: 13, textAlign: 'left' }}>{label}</button>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
+                  <button onClick={() => setShowSaveAs(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
+                </div>
+              </div>
+            </div>
+        )}
+
+        {showAbout && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 340, maxWidth: '92vw', border: `1px solid ${p.bd}` }}>
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><img src={LOGO_DATA_URI} alt="Splendid Expressions logo" draggable={false} style={{ height: 96, width: 96 * LOGO_ASPECT, display: 'block' }} /></div>
+                <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 15 }}>{ABOUT_TITLE}</div>
+                {ABOUT_PARAGRAPHS.map((t, i) => (
+                    <div key={i} style={{ fontSize: 12.5, color: p.tx, lineHeight: 1.6, marginBottom: 8 }}>{t}</div>
+                ))}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
+                  <button onClick={() => setShowAbout(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Close</button>
+                </div>
+              </div>
+            </div>
+        )}
+
+        {showWatermarkDialog && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 300, border: `1px solid ${p.bd}` }}>
+                <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>Watermark</div>
+                <input placeholder="Watermark text" value={watermark.text} onChange={e => setWatermark(w => ({ ...w, text: e.target.value }))}
+                       style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 12, fontSize: 13, boxSizing: 'border-box' }} />
+                <div style={{ fontSize: 12, color: p.sub, marginBottom: 6 }}>Opacity: {watermark.opacity}%</div>
+                <input type="range" aria-label="Watermark opacity" min={5} max={60} value={watermark.opacity} onChange={e => setWatermark(w => ({ ...w, opacity: Number(e.target.value) }))} style={{ width: '100%', marginBottom: 14 }} />
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                  <button onClick={() => setShowWatermarkDialog(false)} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Done</button>
+                </div>
+              </div>
+            </div>
+        )}
+
+        {pdfPreview && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 105 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 14, width: 'min(900px, 96vw)', height: '92vh', border: `1px solid ${p.bd}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontWeight: 700, fontSize: 14, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>PDF preview &mdash; {pdfPreview.filename}</div>
+                  <button onClick={clearPdfPreview} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Close</button>
+                  <button onClick={() => { clearPdfPreview(); confirmExportPdf('print'); }} disabled={!!pdfGenerating}
+                          style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5 }}>{'\u{1F5A8}'} Print</button>
+                  <button onClick={async () => { await offerDownload(pdfPreview.filename, pdfPreview.blob, 'PDF', true); clearPdfPreview(); setShowPdfDialog(false); }}
+                          style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Download</button>
+                </div>
+                <div style={{ flex: 1, overflowY: 'auto', background: p.bd, borderRadius: 6, padding: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                  {pdfPreview.pages.map((src, i) => (
+                      <div key={i} style={{ width: '100%', maxWidth: 700 }}>
+                        <img src={src} alt={`Page ${i + 1}`} style={{ width: '100%', height: 'auto', display: 'block', background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,.25)' }} />
+                        <div style={{ fontSize: 10.5, color: p.sub, textAlign: 'center', marginTop: 4 }}>Page {i + 1} of {pdfPreview.pages.length}</div>
+                      </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+        )}
+
+        {showPdfDialog && (
+            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
+              <div style={{ background: p.pn, borderRadius: 10, padding: 20, width: 440, maxWidth: '92vw', border: `1px solid ${p.bd}`, maxHeight: '90vh', overflowY: 'auto' }}>
+                <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 14 }}>Export or print PDF</div>
+                <div style={{ fontSize: 11.5, color: p.sub, marginBottom: 12 }}>The PDF will include this title and any pattern details you add below, plus whichever sections you choose to include further down.</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>Title</div>
+                <input autoFocus value={pdfTitle} onChange={e => setPdfTitle(e.target.value)}
+                       placeholder="e.g. Granny Square Blanket"
+                       style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 14, fontSize: 13 }} />
+                <RichTextEditor
+                    p={p}
+                    html={pdfDetailsHtml}
+                    onChange={setPdfDetailsHtml}
+                    placeholder="Notes, instructions, photos… (optional)"
+                />
+                <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginTop: 14, marginBottom: 6, textTransform: 'uppercase' }}>Yarn <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
+                <input value={pdfYarn} onChange={e => setPdfYarn(e.target.value)}
+                       placeholder="e.g. Worsted weight cotton, 200g"
+                       style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 14, fontSize: 13 }} />
+                <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>Needle Size <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
+                <input value={pdfNeedle} onChange={e => setPdfNeedle(e.target.value)}
+                       placeholder="e.g. 5mm (H-8)"
+                       style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 14, fontSize: 13 }} />
+                <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginBottom: 6, textTransform: 'uppercase' }}>Gauge <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
+                <input value={pdfGauge} onChange={e => setPdfGauge(e.target.value)}
+                       placeholder="e.g. 14 sts x 16 rows = 4in"
+                       style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, marginBottom: 2, fontSize: 13 }} />
+
+                <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginTop: 16, marginBottom: 8, textTransform: 'uppercase' }}>Include in PDF</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {[
+                    ['Chart', pdfIncludeChart, setPdfIncludeChart, pdfChartHeading, setPdfChartHeading],
+                    ['Abbreviations', pdfIncludeAbbr, setPdfIncludeAbbr, pdfAbbrHeading, setPdfAbbrHeading],
+                    ['Instructions', pdfIncludeInstructions, setPdfIncludeInstructions, pdfInstructionsHeading, setPdfInstructionsHeading],
+                  ].map(([label, checked, setChecked, heading, setHeading]) => (
+                      <div key={label}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: p.tx, cursor: 'pointer', userSelect: 'none' }}>
+                          <input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)}
+                                 style={{ width: 16, height: 16, cursor: 'pointer', accentColor: p.ac }} />
+                          {label}
+                        </label>
+                        {/* Heading text is only editable while this section is
                       actually included — editing a heading for a section
                       that won't appear in the PDF would be confusing, and
                       confirmExportPdf already blanks the heading it sends
                       to buildPatternPdf when the toggle is off regardless. */}
-                  {checked && (
-                    <input value={heading} onChange={e => setHeading(e.target.value)}
-                      placeholder={`${label} heading`}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '6px 9px', borderRadius: 6, border: `1px solid ${p.bd}`, marginTop: 6, fontSize: 12.5, color: p.tx, background: p.cv }} />
-                  )}
+                        {checked && (
+                            <input value={heading} onChange={e => setHeading(e.target.value)}
+                                   placeholder={`${label} heading`}
+                                   style={{ width: '100%', boxSizing: 'border-box', padding: '6px 9px', borderRadius: 6, border: `1px solid ${p.bd}`, marginTop: 6, fontSize: 12.5, color: p.tx, background: p.cv }} />
+                        )}
+                      </div>
+                  ))}
                 </div>
-              ))}
-            </div>
 
-            <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginTop: 16, marginBottom: 6, textTransform: 'uppercase' }}>Footer <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
-            <input value={pdfFooterText} onChange={e => setPdfFooterText(e.target.value)}
-              placeholder="e.g. your site or shop name"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, fontSize: 13, color: p.tx, background: p.cv }} />
-            <div style={{ fontSize: 10.5, color: p.sub, marginTop: 4 }}>Printed small, centered at the bottom of every page.</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: p.sub, marginTop: 16, marginBottom: 6, textTransform: 'uppercase' }}>Footer <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional)</span></div>
+                <input value={pdfFooterText} onChange={e => setPdfFooterText(e.target.value)}
+                       placeholder="e.g. your site or shop name"
+                       style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 6, border: `1px solid ${p.bd}`, fontSize: 13, color: p.tx, background: p.cv }} />
+                <div style={{ fontSize: 10.5, color: p.sub, marginTop: 4 }}>Printed small, centered at the bottom of every page.</div>
 
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
-              <button onClick={() => { clearPdfPreview(); setShowPdfDialog(false); }} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
-              <button onClick={() => confirmExportPdf('preview')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
-                {pdfGenerating === 'preview' ? 'Generating\u2026' : '\u{1F441} Preview'}
-              </button>
-              <button onClick={() => confirmExportPdf('export')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
-                {pdfGenerating === 'export' ? 'Generating\u2026' : 'Export'}
-              </button>
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
+                  <button onClick={() => { clearPdfPreview(); setShowPdfDialog(false); }} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Cancel</button>
+                  <button onClick={() => confirmExportPdf('preview')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
+                    {pdfGenerating === 'preview' ? 'Generating\u2026' : '\u{1F441} Preview'}
+                  </button>
+                  <button onClick={() => confirmExportPdf('print')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
+                    {pdfGenerating === 'print' ? 'Generating\u2026' : '\u{1F5A8} Print'}
+                  </button>
+                  <button onClick={() => confirmExportPdf('export')} disabled={!!pdfGenerating} style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5, opacity: pdfGenerating ? 0.7 : 1 }}>
+                    {pdfGenerating === 'export' ? 'Generating\u2026' : 'Export'}
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
   );
 }
