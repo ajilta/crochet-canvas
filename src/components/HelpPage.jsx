@@ -184,7 +184,7 @@ function mobileChip(p, token) {
    e.g. 'https://www.youtube.com/@yourchannel'. While it is empty the link
    shows on the Help page but does nothing when clicked; once it is filled
    in, it opens that address in a new tab. */
-const YOUTUBE_TUTORIALS_URL = '';
+const YOUTUBE_TUTORIALS_URL = 'https://www.youtube.com/@crochet-designer-app';
 
 /* Desktop: every card is the same fixed height (room for about 12 lines of text). Longer text scrolls
    inside the card, and "Show more" grows the card to show everything (it only appears when the text
