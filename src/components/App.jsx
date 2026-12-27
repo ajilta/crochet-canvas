@@ -24,6 +24,7 @@ import { robustCopyText } from '../utils/clipboard';
 import { LibraryPage } from './LibraryPage';
 import { HelpPage } from './HelpPage';
 import { RichTextEditor } from './RichTextEditor';
+import { RepeatPatternDialog } from './RepeatPatternDialog';
 
 /* ============================================================
    MAIN APP
@@ -305,6 +306,20 @@ export function App() {
   }, [setItems]);
 
   const cutSelected = useCallback(() => { copySelected(); deleteSelected(); }, [copySelected, deleteSelected]);
+
+  // Repeat Pattern: the selected stitches are the portion to repeat (see utils/repeatPattern.js).
+  const openRepeat = useCallback(() => {
+    setMenuOpen(false);
+    if (selIdsR.current.length === 0) { setNotice('Select the stitches you want to repeat first.'); return; }
+    setShowRepeat(true);
+  }, []);
+  const applyRepeat = useCallback((result) => {
+    if (!result || result.error) return;
+    const patches = new Map(result.updates.map(u => [u.id, u.patch]));
+    setItems(cur => [...cur.map(it => (patches.has(it.id) ? { ...it, ...patches.get(it.id) } : it)), ...result.items]);
+    setSelIds([...selIdsR.current, ...result.items.map(it => it.id)]);
+    setShowRepeat(false);
+  }, [setItems]);
 
   const setZoomClamped = useCallback((z) => setZoom(clamp(z, 0.25, 4)), []);
   const zoomIn = useCallback(() => setZoomClamped(zoom + 0.1), [zoom, setZoomClamped]);
@@ -1102,6 +1117,7 @@ export function App() {
   }, []);
 
   const [showWatermarkDialog, setShowWatermarkDialog] = useState(false);
+  const [showRepeat, setShowRepeat] = useState(false);
   const [showSaveAs, setShowSaveAs] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
@@ -1764,6 +1780,7 @@ export function App() {
                     ['\u2B06 Import Pattern File', triggerImport],
                     ['\u2B06 Import SVG Stitch', triggerImportSvg],
                     ['\u{1F516} Add Watermark', () => { setShowWatermarkDialog(true); setMenuOpen(false); }],
+                    ['\u21C9 Repeat Pattern\u2026', openRepeat],
                     ['\u25C8 Save to Library', saveToLibrary],
                     ['\u2B07 Save As\u2026', () => { setShowSaveAs(true); setMenuOpen(false); }],
                     ['\u{1F5A8} Print', printPattern],
@@ -2086,7 +2103,7 @@ export function App() {
                         startStId={startStId} toggleStart={toggleStart} setColorSel={setColorSel} commonGap={commonGap}
                         applySpacing={applySpacing} applyScale={applyScale} applyCurve={applyCurve} setFontSizeSel={setFontSizeSel}
                         rotateSelBy={rotateSelBy} setRotationAbs={setRotationAbs} moveAlongRing={moveAlongRing} moveAlongLine={moveAlongLine} rotateLineAround={rotateLineAround} setNameSel={setNameSel}
-                        copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel}
+                        copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel} openRepeat={openRepeat}
                     />
                 )}
 
@@ -2098,7 +2115,7 @@ export function App() {
                       startStId={startStId} toggleStart={toggleStart} setColorSel={setColorSel} commonGap={commonGap}
                       applySpacing={applySpacing} applyScale={applyScale} applyCurve={applyCurve} setFontSizeSel={setFontSizeSel}
                       rotateSelBy={rotateSelBy} setRotationAbs={setRotationAbs} moveAlongRing={moveAlongRing} moveAlongLine={moveAlongLine} rotateLineAround={rotateLineAround} setNameSel={setNameSel}
-                      copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel}
+                      copySelected={copySelected} pasteClipboard={pasteClipboard} deleteSelected={deleteSelected} clearSel={clearSel} openRepeat={openRepeat}
                       expanded={mobilePanelExpanded} setExpanded={setMobilePanelExpanded}
                   />
               )}
@@ -2298,6 +2315,11 @@ export function App() {
                 </div>
               </div>
             </div>
+        )}
+
+        {showRepeat && (
+            <RepeatPatternDialog p={p} selItems={selItems} canvasW={CANVAS_W} canvasH={CANVAS_H}
+                                 onClose={() => setShowRepeat(false)} onApply={applyRepeat} />
         )}
 
         {showWatermarkDialog && (
