@@ -1,6 +1,6 @@
-import { canvasDimsFor } from '../stitches/dimensions.js';
-import { stitchLabel } from '../stitches/definitions.js';
-import { fitCircle } from '../utils/rings.js';
+import { canvasDimsFor } from '../stitches/dimensions';
+import { stitchLabel } from '../stitches/definitions';
+import { fitCircle } from '../utils/rings';
 
 /* ============================================================
    INSTRUCTION GENERATION
@@ -40,8 +40,11 @@ import { fitCircle } from '../utils/rings.js';
 function clusterRowsByY(sts) {
   if (sts.length === 0) return [];
   const withDims = sts.map(s => {
-    const d = canvasDimsFor(s.type, s);
-    return { ...s, _h: d.h, _top: s.y - d.h / 2, _bot: s.y + d.h / 2 };
+    const dims = canvasDimsFor(s.type, s);
+    // A chain turned upright (vertical turning chain) is as tall as it is wide.
+    const d = s.type === 'ch' && s.rotation % 180 === 90 ? { h: dims.w } : dims;
+    const ys = s.stackId ? sts.filter(o => o.stackId === s.stackId && Math.abs(o.x - s.x) < 2).map(o => o.y) : [s.y];
+    return { ...s, _h: d.h, _top: Math.min(...ys) - d.h / 2, _bot: Math.max(...ys) + d.h / 2 };
   });
   const tallestFirst = withDims.slice().sort((a, b) => b._h - a._h);
 
@@ -105,7 +108,7 @@ function clusterRowsByY(sts) {
 function clusterRingsByRadius(sts, fraction) {
   fraction = fraction || 0.6;
   const withDims = sts.map(s => ({ ...s, _h: canvasDimsFor(s.type, s).h }))
-    .sort((a, b) => a._r - b._r);
+      .sort((a, b) => a._r - b._r);
 
   const rings = [];
   withDims.forEach(s => {
@@ -163,6 +166,11 @@ function sortRingByDirection(ringItems, center, dir) {
    only the round's actual starting position is affected, per the
    person's explicit scoping of this behavior to circular rounds. */
 function promoteStartingChain(ordered) {
+  // A closing slip stitch drawn beside the start is still read last.
+  const joins = ordered.filter(s => s.join);
+  if (joins.length && joins.length < ordered.length) {
+    return [...promoteStartingChain(ordered.filter(s => !s.join)), ...joins];
+  }
   if (ordered.length === 0 || ordered[0].type === 'ch') return ordered;
   let trailingChainStart = ordered.length;
   for (let i = ordered.length - 1; i >= 0; i--) {
@@ -337,7 +345,7 @@ export function itemLabel(it, uk, full) {
   return stitchLabel(it.type, uk, full);
 }
 
-function groupConsecutive(orderedSts, uk) {
+export function groupConsecutive(orderedSts, uk) {
   const parts = [];
   let i = 0;
   while (i < orderedSts.length) {
@@ -421,12 +429,12 @@ function buildRoundText(ring, center, dir, uk) {
   const restAttach = [...nonCandidates, ...stray];
   const rest = [...anchorsByAngle, ...restAttach];
   const clusterEdgeAngle = dir === 'ltr'
-    ? Math.min(...cluster.map(c => c._a))
-    : Math.max(...cluster.map(c => c._a));
+      ? Math.min(...cluster.map(c => c._a))
+      : Math.max(...cluster.map(c => c._a));
   const nearestAnchorToClusterEdge = anchorsByAngle.reduce((best, a) => {
     const d = dir === 'ltr'
-      ? ((a._a - clusterEdgeAngle) % 360 + 360) % 360
-      : ((clusterEdgeAngle - a._a) % 360 + 360) % 360;
+        ? ((a._a - clusterEdgeAngle) % 360 + 360) % 360
+        : ((clusterEdgeAngle - a._a) % 360 + 360) % 360;
     return d < best.d ? { d, a } : best;
   }, { d: Infinity, a: null }).a;
   const seamRef = nearestAnchorToClusterEdge ? nearestAnchorToClusterEdge._a : seam.end;
@@ -563,7 +571,7 @@ export function buildInstructionEntries(items, startStId, direction, uk) {
 
     rings.sort((a, b) => a.avgR - b.avgR);
     const effectiveDirection = direction === 'auto' ? 'rounds' : direction;
-    const lines = mrStart ? [{ text: `Rnd 1: ${stitchLabel(mrStart.type, uk, false)}.`, dir: null, circular: true }] : [];
+    const lines = mrStart ? [{ text: `Round 1: ${stitchLabel(mrStart.type, uk, false)}.`, dir: null, circular: true }] : [];
     const firstRnd = mrStart ? 2 : 1;
     rings.forEach((ring, idx) => {
       let dir;
@@ -572,9 +580,9 @@ export function buildInstructionEntries(items, startStId, direction, uk) {
       else if (effectiveDirection === 'rounds') dir = 'rtl';
       else dir = idx % 2 === 0 ? 'rtl' : 'ltr';
       const parts = ring.ringed
-        ? groupConsecutive(promoteStartingChain(sortRingByDirection(ring.items, center, dir)), uk)
-        : buildRoundText(ring, center, dir, uk);
-      lines.push({ text: `Rnd ${idx + firstRnd}: ${parts.join(', ')}.`, dir, circular: true });
+          ? groupConsecutive(promoteStartingChain(sortRingByDirection(ring.items, center, dir)), uk)
+          : buildRoundText(ring, center, dir, uk);
+      lines.push({ text: `Round ${idx + firstRnd}: ${parts.join(', ')}.`, dir, circular: true });
     });
     return lines;
   }
@@ -615,7 +623,7 @@ export function buildInstructionEntries(items, startStId, direction, uk) {
     else dir = rowIdx % 2 === 0 ? anchorDir : opposite(anchorDir);
 
     rowSts.sort((a, b) => dir === 'ltr' ? a.x - b.x : b.x - a.x);
-    const rowLabel = effectiveDirection === 'rounds' ? `Rnd ${rowIdx + 1}` : `Row ${rowIdx + 1}`;
+    const rowLabel = effectiveDirection === 'rounds' ? `Round ${rowIdx + 1}` : `Row ${rowIdx + 1}`;
     lines.push({ text: `${rowLabel}: ${groupConsecutive(rowSts, uk).join(', ')}.`, dir, circular: false });
   });
   return lines;

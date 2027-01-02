@@ -25,6 +25,8 @@ import { LibraryPage } from './LibraryPage';
 import { HelpPage } from './HelpPage';
 import { RichTextEditor } from './RichTextEditor';
 import { RepeatPatternDialog } from './RepeatPatternDialog';
+import { InstructionDesignDialog, newDesignSpec } from './InstructionDesignDialog';
+import { layoutDesign } from '../utils/instructionDesign';
 
 /* ============================================================
    MAIN APP
@@ -466,6 +468,33 @@ export function App() {
     wrap.addEventListener('wheel', onWheel, { passive: false });
     return () => wrap.removeEventListener('wheel', onWheel);
   }, [setZoomClamped]);
+
+  // Design from Instructions (see utils/instructionDesign.js).
+  const [instrTab, setInstrTab] = useState('text');
+  const [designSpec, setDesignSpec] = useState(newDesignSpec);
+  const [designError, setDesignError] = useState(null);
+  const createDesign = useCallback((parsed, mode) => {
+    const made = layoutDesign(parsed, p.st);
+    const old = mode === 'add' ? itemsR.current : [];
+    const bounds = list => list.reduce((b, it) => {
+      const e = itemHalfExtent(it);
+      return { x0: Math.min(b.x0, it.x - e.hw), x1: Math.max(b.x1, it.x + e.hw), y0: Math.min(b.y0, it.y - e.hh), y1: Math.max(b.y1, it.y + e.hh) };
+    }, { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
+    const n = bounds(made);
+    const top = old.length ? bounds(old).y1 + 30 : 20; // added designs go below what is there
+    const w = Math.max(CANVAS_W, Math.ceil(n.x1 - n.x0 + 40)), h = Math.max(CANVAS_H, Math.ceil(top + n.y1 - n.y0 + 20));
+    if (w > MAX_CANVAS_W || h > MAX_CANVAS_H) { setDesignError('This design is too big for the canvas. Use fewer rows or stitches.'); return; }
+    const dx = 20 - n.x0, dy = top - n.y0; // top-left of the canvas
+    made.forEach(it => { it.x += dx; it.y += dy; });
+    setCanvasSize({ w, h });
+    setItems([...old, ...made]);
+    setSelIds(made.map(it => it.id));
+    if (mode === 'replace') { setStartStId(null); setCustomInstructionsText(null); }
+    // Flat rows start at the left, so mark the first foundation chain for the written instructions.
+    if (parsed.flat) setStartStId(made[0].id);
+    setDesignError(null);
+    setInstrTab('text');
+  }, [p.st, setItems, CANVAS_W, CANVAS_H]);
 
   const placeDrawStitch = useCallback((x, y, rotation) => {
     const nid = uid();
@@ -1610,13 +1639,22 @@ export function App() {
   const autoInstructionLines = useMemo(() => autoInstructionEntries.map(e => e.text), [autoInstructionEntries]);
   const instructionLines = customInstructionsText !== null ? customInstructionsText.split('\n') : autoInstructionLines;
 
+  // Keeps the panel's title bar reachable: below the top bar and inside the window.
+  const clampInstrPos = (x, y, width) => {
+    const minY = document.querySelector('[data-topbar]')?.getBoundingClientRect().bottom ?? 0;
+    return {
+      x: Math.min(Math.max(x, 80 - width), window.innerWidth - 80),
+      y: Math.max(minY, Math.min(y, window.innerHeight - 40)),
+    };
+  };
   const onInstrHeaderMouseDown = useCallback((e) => {
     e.preventDefault();
     const startX = e.clientX, startY = e.clientY;
     const origin = { ...instrPos };
+    const width = e.currentTarget.offsetWidth;
     function onMove(ev) {
       ev.preventDefault();
-      setInstrPos({ x: origin.x + (ev.clientX - startX), y: origin.y + (ev.clientY - startY) });
+      setInstrPos(clampInstrPos(origin.x + (ev.clientX - startX), origin.y + (ev.clientY - startY), width));
     }
     function onUp() {
       window.removeEventListener('pointermove', onMove);
@@ -1731,16 +1769,16 @@ export function App() {
         <a ref={downloadAnchorRef} style={{ display: 'none' }} rel="noopener">hidden download link</a>
         <iframe ref={printFrameRef} title="print" onLoad={onPrintFrameLoad} style={{ position: 'fixed', left: -9999, top: 0, width: 0, height: 0, border: 0 }} />
 
-        <div
-            onScroll={isMobile ? () => setMenuOpen(false) : undefined}
-            style={{
-              height: isMobile ? 46 : 'auto', minHeight: 46, background: p.tb, color: p.tbt, display: 'flex', alignItems: 'center', padding: isMobile ? '0 10px' : '4px 10px', gap: 8, position: 'relative', zIndex: 50,
-              // Desktop layout: let the toolbar wrap onto a second row when the window is too
-              // narrow for every button, instead of clipping the right-hand items (Design,
-              // Instructions, Library, Help, zoom) with no way to scroll to them.
-              flexWrap: isMobile ? 'nowrap' : 'wrap', rowGap: 4,
-              overflowX: isMobile ? 'auto' : 'visible', overflowY: isMobile ? 'hidden' : 'visible', WebkitOverflowScrolling: 'touch',
-            }}>
+        <div data-topbar
+             onScroll={isMobile ? () => setMenuOpen(false) : undefined}
+             style={{
+               height: isMobile ? 46 : 'auto', minHeight: 46, background: p.tb, color: p.tbt, display: 'flex', alignItems: 'center', padding: isMobile ? '0 10px' : '4px 10px', gap: 8, position: 'relative', zIndex: 50,
+               // Desktop layout: let the toolbar wrap onto a second row when the window is too
+               // narrow for every button, instead of clipping the right-hand items (Design,
+               // Instructions, Library, Help, zoom) with no way to scroll to them.
+               flexWrap: isMobile ? 'nowrap' : 'wrap', rowGap: 4,
+               overflowX: isMobile ? 'auto' : 'visible', overflowY: isMobile ? 'hidden' : 'visible', WebkitOverflowScrolling: 'touch',
+             }}>
           <div ref={menuBtnRef} style={{ position: 'relative', flexShrink: 0 }}>
             <TBtn onClick={() => {
               if (!menuOpen && menuBtnRef.current) {
@@ -1777,19 +1815,22 @@ export function App() {
                 }}>
                   {[
                     ['\u25FB New Canvas', newCanvas],
+                    ['\u00A9 Add Watermark', () => { setShowWatermarkDialog(true); setMenuOpen(false); }],
+                    ['\u2750 Save to Library', saveToLibrary],
+                    ['\u2B07 Save As\u2026', () => { setShowSaveAs(true); setMenuOpen(false); }],
                     ['\u2B06 Import Pattern File', triggerImport],
                     ['\u2B06 Import SVG Stitch', triggerImportSvg],
-                    ['\u{1F516} Add Watermark', () => { setShowWatermarkDialog(true); setMenuOpen(false); }],
-                    ['\u21C9 Repeat Pattern\u2026', openRepeat],
-                    ['\u25C8 Save to Library', saveToLibrary],
-                    ['\u2B07 Save As\u2026', () => { setShowSaveAs(true); setMenuOpen(false); }],
-                    ['\u{1F5A8} Print', printPattern],
-                    ['\u{1F4C4} PDF Pattern\u2026', openPdfDialog],
+                    ['\u25A4 Generate PDF Pattern', openPdfDialog],
+                    ['\u2399 Print', printPattern],
                     ['\u2139 About', () => { setShowAbout(true); setMenuOpen(false); }],
                   ].map(([label, fn]) => (
-                      <div key={label} onClick={fn} style={{ padding: '9px 14px', cursor: 'pointer', fontSize: 13 }}
+                      <div key={label} onClick={fn} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', cursor: 'pointer', fontSize: 13, textAlign: 'left' }}
                            onMouseEnter={e => e.currentTarget.style.background = p.hi}
-                           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>{label}</div>
+                           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                        {/* Fixed-width icon column so every label starts at the same point. */}
+                        <span aria-hidden="true" style={{ width: 16, flexShrink: 0, textAlign: 'center' }}>{label.slice(0, label.indexOf(' '))}</span>
+                        <span>{label.slice(label.indexOf(' ') + 1)}</span>
+                      </div>
                   ))}
                 </div>
             )}
@@ -1842,7 +1883,7 @@ export function App() {
 
           <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
             <TBtn active={page === 'design'} onClick={() => setPage('design')}>Design</TBtn>
-            <TBtn active={showInstr} onClick={() => setShowInstr(v => !v)} title="Toggle the pattern instructions panel">Instructions</TBtn>
+            <TBtn active={showInstr} onClick={() => { if (!showInstr) { setDesignError(null); setInstrTab(items.length ? 'text' : 'design'); setInstrPos(cur => clampInstrPos(cur.x, cur.y, instrSize.w)); } setShowInstr(v => !v); }} title="Toggle the pattern instructions panel">Instructions</TBtn>
             <TBtn active={page === 'library'} onClick={() => setPage('library')}>Library</TBtn>
             <TBtn active={page === 'help'} onClick={() => setPage('help')}>Help</TBtn>
           </div>
@@ -2135,7 +2176,17 @@ export function App() {
                 <span onClick={() => setShowInstr(false)} style={{ cursor: 'pointer', opacity: 0.8 }}>&#10005;</span>
               </div>
 
-              {editingInstructions ? (
+              <div role="tablist" style={{ display: 'flex', flexShrink: 0, borderBottom: `1px solid ${p.bd}` }}>
+                {[['text', 'Written instructions'], ['design', 'Design from instructions']].map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={instrTab === id} onClick={() => { setDesignError(null); setInstrTab(id); }}
+                            style={{ flex: 1, fontSize: 12, padding: '7px 6px', cursor: 'pointer', background: 'transparent', color: instrTab === id ? p.tx : p.sub, fontWeight: instrTab === id ? 700 : 400, border: 'none', borderBottom: `2px solid ${instrTab === id ? p.ac : 'transparent'}` }}>{label}</button>
+                ))}
+              </div>
+
+              {instrTab === 'design' ? (
+                  <InstructionDesignDialog p={p} uk={uk} spec={designSpec} setSpec={setDesignSpec} hasItems={items.length > 0}
+                                           error={designError} onCreate={createDesign} />
+              ) : editingInstructions ? (
                   <>
                   <textarea value={instrDraft} onChange={e => setInstrDraft(e.target.value)}
                             style={{ flex: 1, resize: 'none', border: 'none', outline: 'none', padding: '10px 12px', fontSize: 12.5, lineHeight: 1.7, fontFamily: 'inherit', background: p.cv, color: p.tx }} />
@@ -2344,7 +2395,7 @@ export function App() {
                   <div style={{ fontWeight: 700, fontSize: 14, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>PDF preview &mdash; {pdfPreview.filename}</div>
                   <button onClick={clearPdfPreview} style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Close</button>
                   <button onClick={() => { clearPdfPreview(); confirmExportPdf('print'); }} disabled={!!pdfGenerating}
-                          style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5 }}>{'\u{1F5A8}'} Print</button>
+                          style={{ padding: '7px 14px', borderRadius: 6, background: p.btn, color: p.btnt, border: `1px solid ${p.bd}`, cursor: 'pointer', fontSize: 12.5 }}>{'\u2399'} Print</button>
                   <button onClick={async () => { await offerDownload(pdfPreview.filename, pdfPreview.blob, 'PDF', true); clearPdfPreview(); setShowPdfDialog(false); }}
                           style={{ padding: '7px 14px', borderRadius: 6, background: p.ac, color: p.act, border: 'none', cursor: 'pointer', fontSize: 12.5 }}>Download PDF</button>
                 </div>
